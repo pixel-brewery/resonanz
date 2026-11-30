@@ -147,7 +147,7 @@
     "@nx/workspace": "24.1.0",
     "@pixel-brewery/mosaik-mcp": "0.1.213",
     "@pixel-brewery/wortlaut-eslint-rules": "0.2.7",
-    "@pixel-brewery/wortlaut-nx-tasks": "0.2.7",
+    "@pixel-brewery/wortlaut-nx-tasks": "0.2.9",
     "@resonanz/repository-tasks": "workspace:*",
     "@schematics/angular": "22.3.0",
     "@tailwindcss/postcss": "4.3.5",
