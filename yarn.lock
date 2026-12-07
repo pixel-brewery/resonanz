@@ -4594,9 +4594,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/wortlaut-ai@npm:0.2.9":
-  version: 0.2.9
-  resolution: "@pixel-brewery/wortlaut-ai@npm:0.2.9::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-ai%2F0.2.9%2F886a46737cbc74286330dfd00bba7fbb035ac627"
+"@pixel-brewery/wortlaut-ai@npm:0.2.10":
+  version: 0.2.10
+  resolution: "@pixel-brewery/wortlaut-ai@npm:0.2.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-ai%2F0.2.10%2F7f07ab36fd1fd585e7b710a574470cc99f724515"
   dependencies:
     "@ai-sdk/google": "npm:4.0.102"
     "@ai-sdk/openai": "npm:4.0.99"
@@ -4607,7 +4607,7 @@ __metadata:
     "@pixel-brewery/synapse-provider-opencode": "npm:0.0.3"
     "@pixel-brewery/synapse-runtime": "npm:0.0.3"
     "@pixel-brewery/utilities": "npm:0.1.187"
-    "@pixel-brewery/wortlaut-core": "npm:0.2.9"
+    "@pixel-brewery/wortlaut-core": "npm:0.2.10"
     "@toon-format/toon": "npm:4.4.0"
     ai: "npm:7.0.148"
     dir-glob: "npm:3.0.1"
@@ -4617,13 +4617,13 @@ __metadata:
     jsonc-parser: "npm:3.3.1"
     tslib: "npm:2.8.1"
     zod: "npm:4.6.7"
-  checksum: 10c0/5583da93405c69e2da80bf32cf92bd428be249fdf9ad3a702e2218e4540d52caf804d38f1d1afedeace8a866531ce88c5af17969bfc70df069fd47529b072f58
+  checksum: 10c0/bd0ffc5777030198acc27ed1238adfaec80baac1086c8b1304be89904df440892ae055511389b98558a913342d931bbbbcd8e0081adc264caa395313e4af3870
   languageName: node
   linkType: hard
 
-"@pixel-brewery/wortlaut-app@npm:0.2.9":
-  version: 0.2.9
-  resolution: "@pixel-brewery/wortlaut-app@npm:0.2.9::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-app%2F0.2.9%2F8ad8a298de88d5e170da3587ea5b59cc7b6f6c6d"
+"@pixel-brewery/wortlaut-app@npm:0.2.10":
+  version: 0.2.10
+  resolution: "@pixel-brewery/wortlaut-app@npm:0.2.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-app%2F0.2.10%2Fb015bd72372c94b66a2386d9c866180904382273"
   dependencies:
     "@pixel-brewery/synapse-core": "npm:0.0.3"
     "@pixel-brewery/synapse-provider-claude": "npm:0.0.3"
@@ -4631,11 +4631,11 @@ __metadata:
     "@pixel-brewery/synapse-provider-opencode": "npm:0.0.3"
     "@pixel-brewery/synapse-runtime": "npm:0.0.3"
     "@pixel-brewery/utilities": "npm:0.1.187"
-    "@pixel-brewery/wortlaut-ai": "npm:0.2.9"
-    "@pixel-brewery/wortlaut-contracts": "npm:0.2.9"
-    "@pixel-brewery/wortlaut-core": "npm:0.2.9"
-    "@pixel-brewery/wortlaut-engine": "npm:0.2.9"
-    "@pixel-brewery/wortlaut-mcp": "npm:0.2.9"
+    "@pixel-brewery/wortlaut-ai": "npm:0.2.10"
+    "@pixel-brewery/wortlaut-contracts": "npm:0.2.10"
+    "@pixel-brewery/wortlaut-core": "npm:0.2.10"
+    "@pixel-brewery/wortlaut-engine": "npm:0.2.10"
+    "@pixel-brewery/wortlaut-mcp": "npm:0.2.10"
     diff: "npm:9.0.0"
     dir-glob: "npm:3.0.1"
     es-toolkit: "npm:1.52.0"
@@ -4646,17 +4646,36 @@ __metadata:
   bin:
     localizator: dist/bin/wortlaut.js
     wortlaut: dist/bin/wortlaut.js
-  checksum: 10c0/077c60f17e6444703c1b30dacec0fd3d87336c740f0746be834b4caa41838f29a183a14b0ad3905352651bf12572a5592a8c05a068385f24df06be900efdb57f
+  checksum: 10c0/0b4330dda3d1c2380d713d259e80b9ef2cb2d0e62b19f880dd205a71e151643a2e3cdddb55b3cbbc9e6cc92b4b6a4fead255ee38217f99c889b823e2f6512a97
   languageName: node
   linkType: hard
 
-"@pixel-brewery/wortlaut-contracts@npm:0.2.9":
-  version: 0.2.9
-  resolution: "@pixel-brewery/wortlaut-contracts@npm:0.2.9::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-contracts%2F0.2.9%2Fdf5827b4d51c0a2e4d774516e99373877e462932"
+"@pixel-brewery/wortlaut-contracts@npm:0.2.10":
+  version: 0.2.10
+  resolution: "@pixel-brewery/wortlaut-contracts@npm:0.2.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-contracts%2F0.2.10%2F2e3c74e2defa03c6a72e2311321b7c5e8ced9ba1"
   dependencies:
     tslib: "npm:2.8.1"
     zod: "npm:4.6.7"
-  checksum: 10c0/8dbdb480db65a70c1c9361ef4cd14ea79340e26faf231e0b9e373911548f4305d84e7d89b2790639072d3f26b6c6886a2d386e9769dc9d77d764c0c69ffe7ea3
+  checksum: 10c0/d812ae044e1787ec66f75a32c740653b68294977ee4f7786269d087071e8361c33cf796cc17ead6c79223a0c8a8740dbfdf66392b3dc335283c458fe7b89424f
+  languageName: node
+  linkType: hard
+
+"@pixel-brewery/wortlaut-core@npm:0.2.10":
+  version: 0.2.10
+  resolution: "@pixel-brewery/wortlaut-core@npm:0.2.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-core%2F0.2.10%2F3175c923756a80f5556d9cad62d96100fbbb8024"
+  dependencies:
+    "@pixel-brewery/utilities": "npm:0.1.187"
+    cheerio: "npm:1.2.0"
+    diff: "npm:9.0.0"
+    dir-glob: "npm:3.0.1"
+    es-toolkit: "npm:1.52.0"
+    fast-glob: "npm:3.3.3"
+    fs-extra: "npm:11.4.1"
+    jsonc-parser: "npm:3.3.1"
+    ts-morph: "npm:28.0.0"
+    tslib: "npm:2.8.1"
+    xml2js: "npm:0.6.2"
+  checksum: 10c0/8b3a2be31b131d8c4f690bf42d910fc1a9c8f5159b3b23c18c56b19b1f81fe91841020306c2a11bd2f28d699ffb24faf6beb13291c6fd876eff1e29579655ee6
   languageName: node
   linkType: hard
 
@@ -4679,14 +4698,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/wortlaut-engine@npm:0.2.9":
-  version: 0.2.9
-  resolution: "@pixel-brewery/wortlaut-engine@npm:0.2.9::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-engine%2F0.2.9%2F7a12fd9f5e087fa5067d3b89ae44802c0d64d274"
+"@pixel-brewery/wortlaut-engine@npm:0.2.10":
+  version: 0.2.10
+  resolution: "@pixel-brewery/wortlaut-engine@npm:0.2.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-engine%2F0.2.10%2F22436ac87c4b80d1eb03c05bb0ca36f525af3133"
   dependencies:
     "@pixel-brewery/utilities": "npm:0.1.187"
-    "@pixel-brewery/wortlaut-ai": "npm:0.2.9"
-    "@pixel-brewery/wortlaut-contracts": "npm:0.2.9"
-    "@pixel-brewery/wortlaut-core": "npm:0.2.9"
+    "@pixel-brewery/wortlaut-ai": "npm:0.2.10"
+    "@pixel-brewery/wortlaut-contracts": "npm:0.2.10"
+    "@pixel-brewery/wortlaut-core": "npm:0.2.10"
     diff: "npm:9.0.0"
     dir-glob: "npm:3.0.1"
     es-toolkit: "npm:1.52.0"
@@ -4694,7 +4713,7 @@ __metadata:
     fs-extra: "npm:11.4.1"
     jsonc-parser: "npm:3.3.1"
     tslib: "npm:2.8.1"
-  checksum: 10c0/b8a2f85b8b9d238fb5aaced990685023571bf8ef1882f5671bcf88145f89d73be55dcc620c28d6a00ba9cc285dbe98667768d258d40ea71daf5f92649a749a21
+  checksum: 10c0/de99dfbae44b913eefa84a7b6ecc1e2fe49cd45f1834a4408343c5d9029f988a9d29023a32b02b2d41aa3134f6125ac5e8041b85407dcda2ba1813a19411fbb1
   languageName: node
   linkType: hard
 
@@ -4712,31 +4731,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/wortlaut-mcp@npm:0.2.9":
-  version: 0.2.9
-  resolution: "@pixel-brewery/wortlaut-mcp@npm:0.2.9::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-mcp%2F0.2.9%2F4b221dfc8e9044d2642147e7427de275b75fd520"
+"@pixel-brewery/wortlaut-mcp@npm:0.2.10":
+  version: 0.2.10
+  resolution: "@pixel-brewery/wortlaut-mcp@npm:0.2.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-mcp%2F0.2.10%2Ff15412dcbd9387d30ce3d3719adaac530a505231"
   dependencies:
     "@modelcontextprotocol/sdk": "npm:1.32.1"
-    "@pixel-brewery/wortlaut-contracts": "npm:0.2.9"
-    "@pixel-brewery/wortlaut-engine": "npm:0.2.9"
+    "@pixel-brewery/wortlaut-contracts": "npm:0.2.10"
+    "@pixel-brewery/wortlaut-engine": "npm:0.2.10"
     tslib: "npm:2.8.1"
     zod: "npm:4.6.7"
-  checksum: 10c0/53fcb52f636d1c2c96007cae012d111c3a031fde693a735f6295ea89131cbf438f4b3d67237c91f140be3914c36943328ba3ffb83276eb8f2b10546fc579dddb
+  checksum: 10c0/2e842211fc3a1a2ccbf10da9d51212e338d179880c546e479bfb3fc6ea97b58e8afbd9d8c5f372b34f11681e4434cd15e786a816050c18f810ce64d41c2c17b9
   languageName: node
   linkType: hard
 
-"@pixel-brewery/wortlaut-nx-tasks@npm:0.2.9":
-  version: 0.2.9
-  resolution: "@pixel-brewery/wortlaut-nx-tasks@npm:0.2.9::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-nx-tasks%2F0.2.9%2Fd34d93abeac55f0e43c305de461d2d023bea49ad"
+"@pixel-brewery/wortlaut-nx-tasks@npm:0.2.10":
+  version: 0.2.10
+  resolution: "@pixel-brewery/wortlaut-nx-tasks@npm:0.2.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-nx-tasks%2F0.2.10%2F9abd6fc36d5be33a6bf6dc9955f334c3118d519d"
   dependencies:
     "@pixel-brewery/utilities": "npm:0.1.187"
-    "@pixel-brewery/wortlaut-app": "npm:0.2.9"
+    "@pixel-brewery/wortlaut-app": "npm:0.2.10"
     dotenv: "npm:18.0.8"
     dotenv-expand: "npm:1000.0.0"
     tslib: "npm:2.8.1"
   peerDependencies:
     "@nx/devkit": ">=22.0.0"
-  checksum: 10c0/12d25ce36a7e6b77731c69dd9a180d1d75660229402e062e04c82ac963dc7dfe5f47209cac4e12739c2d88873c8ec6ee88a4010035903e60e2c19c2d665da416
+  checksum: 10c0/b72b5e611da80f0e558c551fe74081c8ae8a6c77c125b246477ca8c90c263189fa9de4320e229c8478efdc7695eaa97b239a9980b822826452a5605be1daacda
   languageName: node
   linkType: hard
 
@@ -11381,7 +11400,7 @@ __metadata:
     "@pixel-brewery/synapse-provider-opencode": "npm:0.0.3"
     "@pixel-brewery/synapse-runtime": "npm:0.0.3"
     "@pixel-brewery/wortlaut-eslint-rules": "npm:0.2.9"
-    "@pixel-brewery/wortlaut-nx-tasks": "npm:0.2.9"
+    "@pixel-brewery/wortlaut-nx-tasks": "npm:0.2.10"
     "@resonanz/assistant": "workspace:*"
     "@resonanz/audio": "workspace:*"
     "@resonanz/contracts": "workspace:*"
