@@ -139,7 +139,7 @@
     "@electron-forge/maker-zip": "8.0.1",
     "@electron/asar": "4.3.4",
     "@eslint/js": "10.0.1",
-    "@eslint/json": "2.1.1",
+    "@eslint/json": "2.1.2",
     "@google/design.md": "0.5.0",
     "@nx/angular": "24.1.1",
     "@nx/devkit": "24.1.1",
