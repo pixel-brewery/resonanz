@@ -4519,10 +4519,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/synapse-core@npm:0.0.26":
-  version: 0.0.26
-  resolution: "@pixel-brewery/synapse-core@npm:0.0.26::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fsynapse-core%2F0.0.26%2F827328563e95e403204928709d04264d55932347"
-  checksum: 10c0/3aa3f1a49cfb566b45be571687180332b8937ffe80bbebbd625dc13125478ca997656ee0d7dccc107bbb90f9da4cf7b52b63292a8661957687ae1c6299adcfcd
+"@pixel-brewery/synapse-core@npm:0.0.28":
+  version: 0.0.28
+  resolution: "@pixel-brewery/synapse-core@npm:0.0.28::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fsynapse-core%2F0.0.28%2F318d04d0fe0429979a3e4acbc324c030daa7fc82"
+  checksum: 10c0/3bd3d0d666924c0da482faf8259c0104e7aafbf4ec21c24856ddf3f024ffd5dc952a45dce582beed00eb6de827f647e35c51243b1407289d090b4210eeafc167
   languageName: node
   linkType: hard
 
@@ -4764,7 +4764,7 @@ __metadata:
   resolution: "@resonanz/assistant@workspace:libs/assistant"
   dependencies:
     "@pixel-brewery/synapse-auth": "npm:0.0.3"
-    "@pixel-brewery/synapse-core": "npm:0.0.26"
+    "@pixel-brewery/synapse-core": "npm:0.0.28"
     "@pixel-brewery/synapse-provider-claude": "npm:0.0.3"
     "@pixel-brewery/synapse-provider-codex": "npm:0.0.3"
     "@pixel-brewery/synapse-provider-opencode": "npm:0.0.3"
@@ -11394,7 +11394,7 @@ __metadata:
     "@pixel-brewery/mosaik-mcp": "npm:0.1.213"
     "@pixel-brewery/mosaik-themes": "npm:0.1.213"
     "@pixel-brewery/synapse-auth": "npm:0.0.3"
-    "@pixel-brewery/synapse-core": "npm:0.0.26"
+    "@pixel-brewery/synapse-core": "npm:0.0.28"
     "@pixel-brewery/synapse-provider-claude": "npm:0.0.3"
     "@pixel-brewery/synapse-provider-codex": "npm:0.0.3"
     "@pixel-brewery/synapse-provider-opencode": "npm:0.0.3"
