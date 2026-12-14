@@ -155,7 +155,7 @@
     "electron": "45.7.0",
     "esbuild": "0.28.2",
     "eslint": "10.16.0",
-    "fake-indexeddb": "6.2.8",
+    "fake-indexeddb": "6.2.9",
     "jsdom": "31.0.1",
     "jsonc-parser": "3.3.1",
     "nx": "24.1.1",
