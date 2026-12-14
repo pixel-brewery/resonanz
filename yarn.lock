@@ -2595,9 +2595,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@google/design.md@npm:0.4.0":
-  version: 0.4.0
-  resolution: "@google/design.md@npm:0.4.0"
+"@google/design.md@npm:0.5.0":
+  version: 0.5.0
+  resolution: "@google/design.md@npm:0.5.0"
   dependencies:
     citty: "npm:^0.1.6"
     remark-frontmatter: "npm:^5.0.0"
@@ -2607,11 +2607,11 @@ __metadata:
     unified: "npm:^11.0.5"
     unist-util-visit: "npm:^5.1.0"
     yaml: "npm:^2.7.1"
-    zod: "npm:^3.24.0"
+    zod: "npm:^4.6.7"
   bin:
     design.md: dist/index.js
     designmd: dist/index.js
-  checksum: 10c0/23afc94357feae3824c95f42949e8ae3568c1e213f80f4f79dc614e20e97df0c5e75934bcd0f640b9d336ba1dba1a7456003d4722e9bfbdb29fcf95cedf0b4f1
+  checksum: 10c0/e752ee14b544b7d2d52f729036923b77a53852272f32204ae1e9d44ea7125c2472e5634366ea94d5d496836adf1834c50ab524ff1abfbb76057b0da8a34931a3
   languageName: node
   linkType: hard
 
@@ -11378,7 +11378,7 @@ __metadata:
     "@eslint/js": "npm:10.0.1"
     "@eslint/json": "npm:2.1.1"
     "@floating-ui/dom": "npm:1.8.0"
-    "@google/design.md": "npm:0.4.0"
+    "@google/design.md": "npm:0.5.0"
     "@lit-labs/virtualizer": "npm:2.1.1"
     "@lit/context": "npm:1.1.6"
     "@lit/task": "npm:1.0.3"
@@ -13606,13 +13606,6 @@ __metadata:
   version: 4.6.7
   resolution: "zod@npm:4.6.7"
   checksum: 10c0/4ce2eb14034317b7254e347ca37b5ad591cf8333147030cf05b9b5d31692d45073f7f2747aa50cf8c6b29012194d2b22978cecc89969cf34a0d18e89d0ee7d7b
-  languageName: node
-  linkType: hard
-
-"zod@npm:^3.24.0":
-  version: 3.25.76
-  resolution: "zod@npm:3.25.76"
-  checksum: 10c0/5718ec35e3c40b600316c5b4c5e4976f7fee68151bc8f8d90ec18a469be9571f072e1bbaace10f1e85cf8892ea12d90821b200e980ab46916a6166a4260a983c
   languageName: node
   linkType: hard
 
