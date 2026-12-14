@@ -11428,7 +11428,7 @@ __metadata:
     rxjs: "npm:7.8.2"
     sass: "npm:1.108.2"
     sharp: "npm:0.35.6"
-    signature_pad: "npm:5.1.8"
+    signature_pad: "npm:5.1.9"
     tailwindcss: "npm:4.3.5"
     tslib: "npm:2.9.1"
     typescript: "npm:6.0.3"
@@ -12252,10 +12252,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"signature_pad@npm:5.1.8":
-  version: 5.1.8
-  resolution: "signature_pad@npm:5.1.8"
-  checksum: 10c0/fcef97edea313cd1643b8b7652828b72c380fcf649f512d35792a81978570f72f5f83872328555edc1ce645ea92b121fe9d14c39e6fd90fe42a601df368f737b
+"signature_pad@npm:5.1.9":
+  version: 5.1.9
+  resolution: "signature_pad@npm:5.1.9"
+  checksum: 10c0/f2cfb55432e9400926393953ef5d8772c911f389e9fa4abdd84b490eaba814f5c14891849ecb2b1219c69ea44ea5152a16cbecc00970cbbfe03d25a86efceb6d
   languageName: node
   linkType: hard
 
