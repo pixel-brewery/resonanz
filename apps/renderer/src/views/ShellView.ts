@@ -5,7 +5,7 @@ import { TranslatePipe } from '../pipes/TranslatePipe';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, type OnInit } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular';
+import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular/runtime';
 import { ButtonComponent } from '@pixel-brewery/mosaik-elements-angular/components/button';
 import { TextBoxComponent } from '@pixel-brewery/mosaik-elements-angular/components/text-box';
 import { SplitComponent } from '@pixel-brewery/mosaik-elements-angular/components/split';

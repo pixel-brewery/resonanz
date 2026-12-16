@@ -1,4 +1,4 @@
-import type { ThemeOverride } from '@pixel-brewery/mosaik-elements-angular';
+import type { ThemeOverride } from '@pixel-brewery/mosaik-elements-angular/cdk/theme';
 import { resonanzTheme as theme } from '../../../../resources/themes/resonanz-soho';
 
 /** The owner's Theme Editor export customizes Soho through its public token contract. */

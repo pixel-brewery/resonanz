@@ -462,10 +462,10 @@ to compare the generated regions and validate their schema.
 
 | Layer | Count | Source |
 |---|---|---|
-| Global tokens (compiled) | 507 | `@pixel-brewery/mosaik-themes@0.1.213` |
-| Runtime custom properties (light) | 654 | base theme plus the overrides of this product |
-| Components with a token file | 397 | `design/soho/model.json` |
-| Component tokens (mixins expanded) | 11839 | `design/soho/model.json` |
+| Global tokens (compiled) | 510 | `@pixel-brewery/mosaik-themes@0.1.260` |
+| Runtime custom properties (light) | 660 | base theme plus the overrides of this product |
+| Components with a token file | 438 | `design/soho/model.json` |
+| Component tokens (mixins expanded) | 13210 | `design/soho/model.json` |
 | Component tokens that do not resolve | 2 | [Known gaps](#known-gaps) |
 <!-- /design-md:stats -->
 
@@ -590,13 +590,16 @@ Every level is a stack of 2 shadow layers. `--mosaik-elevation-<level>` carries 
 | `duration.short` | `--mosaik-duration-short` | `0.15s` | Hover, focus and color transitions; the default `transition-duration` of components. |
 | `duration.medium` | `--mosaik-duration-medium` | `0.2s` | Expand, collapse and reveal. |
 | `duration.long` | `--mosaik-duration-long` | `0.3s` | Page-level and staged motion. |
+| `motion.springSnap` | `--mosaik-motion-spring-snap` | `"cubic-bezier(0.22, 1, 0.36, 1)"` | Indicators, highlights and toggles that follow a position. |
+| `motion.springSoft` | `--mosaik-motion-spring-soft` | `"cubic-bezier(0.22, 1, 0.36, 1)"` | Panels, rows and surfaces that enter or resize. |
+| `motion.effect` | `--mosaik-motion-effect` | `"cubic-bezier(0.22, 1, 0.36, 1)"` | Opacity, blur and color; never overshoots. |
 <!-- /design-md:motion -->
 
 ## Runtime
 
 <!-- design-md:runtime -->
 
-A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties in light mode: the 537 the compiled `soho-style()` stylesheet declares on `:root`, overlaid by what `ThemeService` writes from the theme object (dark mode redeclares the mode-dependent ones).
+A page with a `Theme2` / `provideTheme()` provider carries 660 custom properties in light mode: the 543 the compiled `soho-style()` stylesheet declares on `:root`, overlaid by what `ThemeService` writes from the theme object (dark mode redeclares the mode-dependent ones).
 
 | Family | Properties |
 |---|---|
@@ -605,6 +608,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | `--soho-elevation-*` | 201 |
 | `--soho-font-*` | 1 |
 | `--soho-layout-*` | 4 |
+| `--soho-motion-*` | 3 |
 | `--soho-scheme-*` | 33 |
 | `--soho-typography-*` | 112 |
 <!-- /design-md:runtime -->
@@ -618,22 +622,27 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [absolute](COMPONENTS.md#absolute) | `mosaik-absolute` | 22 |
 | [absoluteItem](COMPONENTS.md#absolute-item) | `mosaik-absolute-item` | 22 |
 | [accordion](COMPONENTS.md#accordion) | `mosaik-accordion` | 22 |
-| [actionbar-group](COMPONENTS.md#actionbar-group) | `mosaik-actionbar-group` | 25 |
+| [actionbar-group](COMPONENTS.md#actionbar-group) | `mosaik-actionbar-group` | 22 |
 | [actionbar-item](COMPONENTS.md#actionbar-item) | `mosaik-actionbar-item` | 26 |
 | [actionbar-separator](COMPONENTS.md#actionbar-separator) | `mosaik-actionbar-separator` | 24 |
 | [actionbar](COMPONENTS.md#actionbar) | `mosaik-actionbar` | 29 |
+| [actionbarButton](COMPONENTS.md#actionbar-button) | `mosaik-actionbar-button` | 31 |
+| [actionbarFlyout](COMPONENTS.md#actionbar-flyout) | `mosaik-actionbar-flyout` | 35 |
+| [actionbarOptionGrid](COMPONENTS.md#actionbar-option-grid) | `mosaik-actionbar-option-grid` | 18 |
+| [actionbarOptionGridItem](COMPONENTS.md#actionbar-option-grid-item) | `mosaik-actionbar-option-grid-item` | 28 |
 | [alert](COMPONENTS.md#alert) | `mosaik-alert` | 22 |
 | [anchor](COMPONENTS.md#anchor) | `mosaik-anchor` | 25 |
 | [app](COMPONENTS.md#app) | `mosaik-app` | 36 |
 | [appHeader](COMPONENTS.md#app-header) | `mosaik-app-header` | 31 |
 | [audio](COMPONENTS.md#audio) | `mosaik-audio` | 36 |
+| [audioVisualizer](COMPONENTS.md#audio-visualizer) | `mosaik-audio-visualizer` | 27 |
 | [autoCompleteBox](COMPONENTS.md#autocompletebox) | `mosaik-autocompletebox` | 33 |
 | [avatar](COMPONENTS.md#avatar) | `mosaik-avatar` | 34 |
 | [avatarGroup](COMPONENTS.md#avatar-group) | `mosaik-avatar-group` | 28 |
-| [backTop](COMPONENTS.md#back-top) | `mosaik-back-top` | 22 |
-| [backdrop](COMPONENTS.md#backdrop) | `mosaik-backdrop` | 24 |
-| [badge](COMPONENTS.md#badge) | `mosaik-badge` | 34 |
-| [banner](COMPONENTS.md#banner) | `mosaik-banner` | 34 |
+| [backTop](COMPONENTS.md#back-top) | `mosaik-back-top` | 24 |
+| [backdrop](COMPONENTS.md#backdrop) | `mosaik-backdrop` | 25 |
+| [badge](COMPONENTS.md#badge) | `mosaik-badge` | 35 |
+| [banner](COMPONENTS.md#banner) | `mosaik-banner` | 33 |
 | [bannerGroup](COMPONENTS.md#banner-group) | `mosaik-banner-group` | 31 |
 | [bannerHeader](COMPONENTS.md#banner-header) | `mosaik-banner-header` | 24 |
 | [bannerSubHeader](COMPONENTS.md#banner-sub-header) | `mosaik-banner-sub-header` | 24 |
@@ -643,9 +652,9 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [breadcrumbItem](COMPONENTS.md#breadcrumb-item) | `mosaik-breadcrumb-item` | 25 |
 | [bubbles](COMPONENTS.md#bubbles) | `mosaik-bubbles` | 23 |
 | [busyState](COMPONENTS.md#busy-state) | `mosaik-busy-state` | 30 |
-| [button](COMPONENTS.md#button) | `mosaik-button` | 41 |
+| [button](COMPONENTS.md#button) | `mosaik-button` | 48 |
 | [buttonGroup](COMPONENTS.md#button-group) | `mosaik-button-group` | 28 |
-| [calendar](COMPONENTS.md#calendar) | `mosaik-calendar` | 29 |
+| [calendar](COMPONENTS.md#calendar) | `mosaik-calendar` | 31 |
 | [calendarDaysView](COMPONENTS.md#calendar-days-view) | `mosaik-calendar-days-view` | 22 |
 | [calendarHeader](COMPONENTS.md#calendar-header) | `mosaik-calendar-header` | 28 |
 | [calendarItem](COMPONENTS.md#calendar-item) | `mosaik-calendar-item` | 41 |
@@ -653,28 +662,44 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [calendarSubHeader](COMPONENTS.md#calendar-sub-header) | `mosaik-calendar-sub-header` | 30 |
 | [calendarYearsView](COMPONENTS.md#calendar-years-view) | `mosaik-calendar-years-view` | 22 |
 | [camera](COMPONENTS.md#camera) | `mosaik-camera` | 25 |
+| [captcha](COMPONENTS.md#captcha) | `mosaik-captcha` | 29 |
 | [card](COMPONENTS.md#card) | `mosaik-card` | 29 |
 | [cardActions](COMPONENTS.md#card-actions) | `mosaik-card-actions` | 22 |
 | [cardContent](COMPONENTS.md#card-content) | `mosaik-card-content` | 22 |
 | [cardFooter](COMPONENTS.md#card-footer) | `mosaik-card-footer` | 22 |
 | [cardHeader](COMPONENTS.md#card-header) | `mosaik-card-header` | 22 |
-| [cardStack](COMPONENTS.md#card-stack) | `mosaik-card-stack` | 21 |
+| [cardStack](COMPONENTS.md#card-stack) | `mosaik-card-stack` | 29 |
 | [cardSubTitle](COMPONENTS.md#card-sub-title) | `mosaik-card-sub-title` | 25 |
 | [cardTitle](COMPONENTS.md#card-title) | `mosaik-card-title` | 25 |
-| [carousel](COMPONENTS.md#carousel) | `mosaik-carousel` | 42 |
+| [carousel](COMPONENTS.md#carousel) | `mosaik-carousel` | 45 |
 | [carouselItem](COMPONENTS.md#carousel-item) | `mosaik-carousel-item` | 22 |
 | [cell](COMPONENTS.md#cell) | `mosaik-cell` | 30 |
 | [cellGroup](COMPONENTS.md#cell-group) | `mosaik-cell-group` | 28 |
-| [chart](COMPONENTS.md#chart) | `mosaik-chart` | 60 |
+| [chart](COMPONENTS.md#chart) | `mosaik-chart` | 83 |
 | [chartLegend](COMPONENTS.md#chart-legend) | `mosaik-chart-legend` | 18 |
 | [chartTooltip](COMPONENTS.md#chart-tooltip) | `mosaik-chart-tooltip` | 22 |
 | [chat](COMPONENTS.md#chat) | `mosaik-chat` | 30 |
+| [chatCodeBlock](COMPONENTS.md#chat-code-block) | `mosaik-chat-code-block` | 47 |
 | [chatHeader](COMPONENTS.md#chat-header) | `mosaik-chat-header` | 23 |
 | [chatMarker](COMPONENTS.md#chat-marker) | `mosaik-chat-marker` | 28 |
-| [chatMessage](COMPONENTS.md#chat-message) | `mosaik-chat-message` | 29 |
+| [chatMessage](COMPONENTS.md#chat-message) | `mosaik-chat-message` | 31 |
+| [chatMessageAction](COMPONENTS.md#chat-message-action) | `mosaik-chat-message-action` | 18 |
+| [chatMessageApproval](COMPONENTS.md#chat-message-approval) | `mosaik-chat-message-approval` | 32 |
 | [chatMessageAvatar](COMPONENTS.md#chat-message-avatar) | `mosaik-chat-message-avatar` | 34 |
+| [chatMessageBranch](COMPONENTS.md#chat-message-branch) | `mosaik-chat-message-branch` | 18 |
 | [chatMessageDivider](COMPONENTS.md#chat-message-divider) | `mosaik-chat-message-divider` | 23 |
+| [chatMessageFeedback](COMPONENTS.md#chat-message-feedback) | `mosaik-chat-message-feedback` | 18 |
+| [chatMessageMarkdown](COMPONENTS.md#chat-message-markdown) | `mosaik-chat-message-markdown` | 38 |
 | [chatMessageReaction](COMPONENTS.md#chat-message-reaction) | `mosaik-chat-message-reaction` | 23 |
+| [chatMessageReasoning](COMPONENTS.md#chat-message-reasoning) | `mosaik-chat-message-reasoning` | 22 |
+| [chatMessageSource](COMPONENTS.md#chat-message-source) | `mosaik-chat-message-source` | 35 |
+| [chatMessageSources](COMPONENTS.md#chat-message-sources) | `mosaik-chat-message-sources` | 17 |
+| [chatMessageStep](COMPONENTS.md#chat-message-step) | `mosaik-chat-message-step` | 22 |
+| [chatMessageSteps](COMPONENTS.md#chat-message-steps) | `mosaik-chat-message-steps` | 19 |
+| [chatQuestion](COMPONENTS.md#chat-question) | `mosaik-chat-question` | 30 |
+| [chatQuestionOption](COMPONENTS.md#chat-question-option) | `mosaik-chat-question-option` | 31 |
+| [chatQuestions](COMPONENTS.md#chat-questions) | `mosaik-chat-questions` | 30 |
+| [chatSuggestion](COMPONENTS.md#chat-suggestion) | `mosaik-chat-suggestion` | 35 |
 | [checkBox](COMPONENTS.md#checkbox) | `mosaik-checkbox` | 28 |
 | [checkBoxGroup](COMPONENTS.md#checkbox-group) | `mosaik-checkbox-group` | 28 |
 | [checkmark](COMPONENTS.md#checkmark) | `mosaik-checkmark` | 36 |
@@ -686,7 +711,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [choiceGroupHeader](COMPONENTS.md#choice-group-header) | `mosaik-choice-group-header` | 28 |
 | [clickable](COMPONENTS.md#clickable) | `mosaik-clickable` | 33 |
 | [code](COMPONENTS.md#code) | `mosaik-code` | 23 |
-| [codeEditor](COMPONENTS.md#code-editor) | `mosaik-code-editor` | 78 |
+| [codeEditor](COMPONENTS.md#code-editor) | `mosaik-code-editor` | 77 |
 | [colorArea](COMPONENTS.md#color-area) | `mosaik-color-area` | 22 |
 | [colorBox](COMPONENTS.md#colorbox) | `mosaik-colorbox` | 41 |
 | [colorEditor](COMPONENTS.md#color-editor) | `mosaik-color-editor` | 34 |
@@ -712,9 +737,10 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [compoundItem](COMPONENTS.md#compound-item) | `mosaik-compound-item` | 16 |
 | [conditionGroup](COMPONENTS.md#condition-group) | `mosaik-condition-group` | 24 |
 | [content](COMPONENTS.md#content) | `mosaik-content` | 22 |
-| [cookiesConsent](COMPONENTS.md#cookie-consent) | `mosaik-cookie-consent` | 22 |
+| [contour](COMPONENTS.md#contour) | `mosaik-contour` | 31 |
+| [cookiesConsent](COMPONENTS.md#cookie-consent) | `mosaik-cookie-consent` | 23 |
 | [cursor](COMPONENTS.md#cursor) | `mosaik-cursor` | 98 |
-| [cursorEffect](COMPONENTS.md#cursor-effect) | `mosaik-cursor-effect` | 21 |
+| [cursorEffect](COMPONENTS.md#cursor-effect) | `mosaik-cursor-effect` | 28 |
 | [dataBox](COMPONENTS.md#databox) | `mosaik-databox` | 41 |
 | [dataList](COMPONENTS.md#data-list) | `mosaik-data-list` | 22 |
 | [dataTable](COMPONENTS.md#data-table) | `mosaik-data-table` | 24 |
@@ -726,20 +752,21 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [designerConnector](COMPONENTS.md#designer-connector) | `mosaik-designer-connector` | 27 |
 | [designerContent](COMPONENTS.md#designer-content) | `mosaik-designer-content` | 22 |
 | [designerFrame](COMPONENTS.md#designer-frame) | `mosaik-designer-frame` | 34 |
-| [dialog](COMPONENTS.md#dialog) | `mosaik-dialog` | 29 |
+| [dialog](COMPONENTS.md#dialog) | `mosaik-dialog` | 31 |
 | [dialogActions](COMPONENTS.md#dialog-actions) | `mosaik-dialog-actions` | 22 |
 | [dialogContent](COMPONENTS.md#dialog-content) | `mosaik-dialog-content` | 22 |
 | [dialogFooter](COMPONENTS.md#dialog-footer) | `mosaik-dialog-footer` | 22 |
 | [dialogHeader](COMPONENTS.md#dialog-header) | `mosaik-dialog-header` | 22 |
 | [dialogHeaderSubText](COMPONENTS.md#dialog-header-sub-text) | `mosaik-dialog-header-sub-text` | 25 |
 | [dialogHeaderText](COMPONENTS.md#dialog-header-text) | `mosaik-dialog-header-text` | 25 |
-| [disclosure](COMPONENTS.md#disclosure) | `mosaik-disclosure` | 32 |
+| [disclosure](COMPONENTS.md#disclosure) | `mosaik-disclosure` | 29 |
 | [dismiss](COMPONENTS.md#dismiss) | `mosaik-dismiss` | 22 |
+| [dither](COMPONENTS.md#dither) | `mosaik-dither` | 33 |
 | [divider](COMPONENTS.md#divider) | `mosaik-divider` | 25 |
 | [dockPanel](COMPONENTS.md#dock-panel) | `mosaik-dock-panel` | 22 |
 | [dot](COMPONENTS.md#dot) | `mosaik-dot` | 29 |
 | [dotGroup](COMPONENTS.md#dot-group) | `mosaik-dot-group` | 28 |
-| [drawer](COMPONENTS.md#drawer) | `mosaik-drawer` | 33 |
+| [drawer](COMPONENTS.md#drawer) | `mosaik-drawer` | 36 |
 | [drawerActions](COMPONENTS.md#drawer-actions) | `mosaik-drawer-actions` | 22 |
 | [drawerContainer](COMPONENTS.md#drawer-container) | `mosaik-drawer-container` | 23 |
 | [drawerContent](COMPONENTS.md#drawer-content) | `mosaik-drawer-content` | 26 |
@@ -750,7 +777,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [drawerRail](COMPONENTS.md#drawer-rail) | `mosaik-drawer-rail` | 25 |
 | [dropDownButton](COMPONENTS.md#dropdown-button) | `mosaik-dropdown-button` | 44 |
 | [dropZone](COMPONENTS.md#drop-zone) | `mosaik-drop-zone` | 27 |
-| [dropdown](COMPONENTS.md#dropdown) | `mosaik-dropdown` | 42 |
+| [dropdown](COMPONENTS.md#dropdown) | `mosaik-dropdown` | 44 |
 | [durationBox](COMPONENTS.md#durationbox) | `mosaik-durationbox` | 41 |
 | [dynamicForm](COMPONENTS.md#dynamic-form) | `mosaik-dynamic-form` | 21 |
 | [elevation](COMPONENTS.md#elevation) | `mosaik-elevation` | 22 |
@@ -762,9 +789,9 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [epgNowLine](COMPONENTS.md#epg-now-line) | `mosaik-epg-now-line` | 26 |
 | [epgProgram](COMPONENTS.md#epg-program) | `mosaik-epg-program` | 28 |
 | [epgTimeline](COMPONENTS.md#epg-timeline) | `mosaik-epg-timeline` | 28 |
-| [error](COMPONENTS.md#error) | `mosaik-error` | 28 |
+| [error](COMPONENTS.md#error) | `mosaik-error` | 29 |
 | [errorState](COMPONENTS.md#error-state) | `mosaik-error-state` | 29 |
-| [expandable](COMPONENTS.md#expandable) | `mosaik-expandable` | 22 |
+| [expandable](COMPONENTS.md#expandable) | `mosaik-expandable` | 24 |
 | [expander](COMPONENTS.md#expander) | `mosaik-expander` | 31 |
 | [expanderGroup](COMPONENTS.md#expander-group) | `mosaik-expander-group` | 28 |
 | [expanderHeader](COMPONENTS.md#expander-header) | `mosaik-expander-header` | 25 |
@@ -777,7 +804,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [fileUploadItem](COMPONENTS.md#file-upload-item) | `mosaik-file-upload-item` | 28 |
 | [files](COMPONENTS.md#files) | `mosaik-files` | 26 |
 | [flip](COMPONENTS.md#flip) | `mosaik-flip` | 22 |
-| [floating](COMPONENTS.md#floating) | `mosaik-floating` | 31 |
+| [floating](COMPONENTS.md#floating) | `mosaik-floating` | 33 |
 | [floatingActionButton](COMPONENTS.md#fab) | `mosaik-fab` | 39 |
 | [floatingActionButtonGroup](COMPONENTS.md#fab-group) | `mosaik-fab-group` | 22 |
 | [floatingTrigger](COMPONENTS.md#floating-trigger) | `mosaik-floating-trigger` | 22 |
@@ -786,7 +813,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [flowBoardColumn](COMPONENTS.md#flow-board-column) | `mosaik-flow-board-column` | 45 |
 | [flowBoardColumnComposer](COMPONENTS.md#flow-board-column-composer) | `mosaik-flow-board-column-composer` | 30 |
 | [flowBoardColumnGroup](COMPONENTS.md#flow-board-column-group) | `mosaik-flow-board-column-group` | 32 |
-| [flowBoardColumnItem](COMPONENTS.md#flow-board-column-item) | `mosaik-flow-board-column-item` | 37 |
+| [flowBoardColumnItem](COMPONENTS.md#flow-board-column-item) | `mosaik-flow-board-column-item` | 43 |
 | [flowBoardColumnItemComposer](COMPONENTS.md#flow-board-column-item-composer) | `mosaik-flow-board-column-item-composer` | 30 |
 | [flowBoardColumnItemGroup](COMPONENTS.md#flow-board-column-item-group) | `mosaik-flow-board-column-item-group` | 36 |
 | [flowBoardSwimlane](COMPONENTS.md#flow-board-swimlane) | `mosaik-flow-board-swimlane` | 33 |
@@ -794,7 +821,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [flowEdge](COMPONENTS.md#flow-edge) | `mosaik-flow-edge` | 39 |
 | [flowMinimap](COMPONENTS.md#flow-minimap) | `mosaik-flow-minimap` | 42 |
 | [flowNode](COMPONENTS.md#flow-node) | `mosaik-flow-node` | 47 |
-| [focusRing](COMPONENTS.md#focus-ring) | `mosaik-focus-ring` | 35 |
+| [focusRing](COMPONENTS.md#focus-ring) | `mosaik-focus-ring` | 41 |
 | [fontEditor](COMPONENTS.md#font-editor) | `mosaik-font-editor` | 56 |
 | [footer](COMPONENTS.md#footer) | `mosaik-footer` | 29 |
 | [footerItem](COMPONENTS.md#footer-item) | `mosaik-footer-item` | 22 |
@@ -803,7 +830,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [formField](COMPONENTS.md#form-field) | `mosaik-form-field` | 23 |
 | [gauge](COMPONENTS.md#gauge) | `mosaik-gauge` | 28 |
 | [gaugeArc](COMPONENTS.md#gauge-arc) | `mosaik-gauge-arc` | 25 |
-| [gaugeControl](COMPONENTS.md#gauge-control) | `mosaik-gauge-control` | 28 |
+| [gaugeControl](COMPONENTS.md#gauge-control) | `mosaik-gauge-control` | 25 |
 | [gaugeDot](COMPONENTS.md#gauge-dot) | `mosaik-gauge-dot` | 27 |
 | [gaugeHub](COMPONENTS.md#gauge-hub) | `mosaik-gauge-hub` | 25 |
 | [gaugeInset](COMPONENTS.md#gauge-inset) | `mosaik-gauge-inset` | 22 |
@@ -818,7 +845,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [gaugeValue](COMPONENTS.md#gauge-value) | `mosaik-gauge-value` | 26 |
 | [gaugeZones](COMPONENTS.md#gauge-zones) | `mosaik-gauge-zones` | 25 |
 | [ghost](COMPONENTS.md#ghost) | `mosaik-ghost` | 27 |
-| [globe](COMPONENTS.md#globe) | `mosaik-globe` | 28 |
+| [globe](COMPONENTS.md#globe) | `mosaik-globe` | 41 |
 | [grid](COMPONENTS.md#grid) | `mosaik-grid` | 22 |
 | [gridItem](COMPONENTS.md#grid-item) | `mosaik-grid-item` | 22 |
 | [helix](COMPONENTS.md#helix) | `mosaik-helix` | 24 |
@@ -826,8 +853,12 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [hint](COMPONENTS.md#hint) | `mosaik-hint` | 28 |
 | [icon](COMPONENTS.md#icon) | `mosaik-icon` | 28 |
 | [image](COMPONENTS.md#image) | `mosaik-image` | 39 |
+| [imageCropper](COMPONENTS.md#image-cropper) | `mosaik-image-cropper` | 31 |
+| [imageEditor](COMPONENTS.md#image-editor) | `mosaik-image-editor` | 26 |
+| [imageEditorToolbox](COMPONENTS.md#image-editor-toolbox) | `mosaik-image-editor-toolbox` | 17 |
 | [indicator](COMPONENTS.md#indicator) | `mosaik-indicator` | 28 |
-| [inkBar](COMPONENTS.md#ink-bar) | `mosaik-ink-bar` | 25 |
+| [infiniteGrid](COMPONENTS.md#infinite-grid) | `mosaik-infinite-grid` | 22 |
+| [inkBar](COMPONENTS.md#ink-bar) | `mosaik-ink-bar` | 29 |
 | [jumbotron](COMPONENTS.md#jumbotron) | `mosaik-jumbotron` | 28 |
 | [jumbotronHeader](COMPONENTS.md#jumbotron-header) | `mosaik-jumbotron-header` | 25 |
 | [jumbotronSubHeader](COMPONENTS.md#jumbotron-sub-header) | `mosaik-jumbotron-sub-header` | 25 |
@@ -842,21 +873,21 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [listingItem](COMPONENTS.md#listing-item) | `mosaik-listing-item` | 24 |
 | [listingItemMarker](COMPONENTS.md#listing-item-marker) | `mosaik-listing-item-marker` | 29 |
 | [map](COMPONENTS.md#map) | `mosaik-map` | 22 |
-| [marquee](COMPONENTS.md#marquee) | `mosaik-marquee` | 25 |
+| [marquee](COMPONENTS.md#marquee) | `mosaik-marquee` | 26 |
 | [masonry](COMPONENTS.md#masonry) | `mosaik-masonry` | 23 |
 | [mention](COMPONENTS.md#mention) | `mosaik-mention` | 32 |
 | [menu](COMPONENTS.md#menu) | `mosaik-menu` | 28 |
-| [menuItem](COMPONENTS.md#menu-item) | `mosaik-menu-item` | 38 |
+| [menuItem](COMPONENTS.md#menu-item) | `mosaik-menu-item` | 41 |
 | [menuItemGroup](COMPONENTS.md#menu-item-group) | `mosaik-menu-item-group` | 39 |
 | [message](COMPONENTS.md#message) | `mosaik-message` | 28 |
-| [messageBox](COMPONENTS.md#message-box) | `mosaik-message-box` | 45 |
+| [messageBox](COMPONENTS.md#message-box) | `mosaik-message-box` | 47 |
 | [meterBar](COMPONENTS.md#meter-bar) | `mosaik-meter-bar` | 28 |
 | [meterRing](COMPONENTS.md#meter-ring) | `mosaik-meter-ring` | 36 |
 | [number](COMPONENTS.md#number) | `mosaik-number` | 24 |
 | [numberBox](COMPONENTS.md#numberbox) | `mosaik-numberbox` | 41 |
 | [numberCounter](COMPONENTS.md#number-counter) | `mosaik-number-counter` | 24 |
 | [numberTicker](COMPONENTS.md#number-ticker) | `mosaik-number-ticker` | 16 |
-| [orbit](COMPONENTS.md#orbit) | `mosaik-orbit` | 19 |
+| [orbit](COMPONENTS.md#orbit) | `mosaik-orbit` | 22 |
 | [page](COMPONENTS.md#page) | `mosaik-page` | 22 |
 | [pageContent](COMPONENTS.md#page-content) | `mosaik-page-content` | 23 |
 | [pageHeader](COMPONENTS.md#page-header) | `mosaik-page-header` | 48 |
@@ -864,16 +895,18 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [pagePreContent](COMPONENTS.md#page-pre-content) | `mosaik-page-pre-content` | 23 |
 | [pagePreHeader](COMPONENTS.md#page-pre-header) | `mosaik-page-pre-header` | 23 |
 | [paginator](COMPONENTS.md#paginator) | `mosaik-paginator` | 23 |
+| [paneSwitch](COMPONENTS.md#pane-switch) | `mosaik-pane-switch` | 16 |
 | [parallax](COMPONENTS.md#parallax) | `mosaik-parallax` | 16 |
 | [passwordBox](COMPONENTS.md#passwordbox) | `mosaik-passwordbox` | 41 |
 | [passwordStrengthMeter](COMPONENTS.md#password-strength-meter) | `mosaik-password-strength-meter` | 33 |
 | [passwordStrengthRule](COMPONENTS.md#password-strength-rule) | `mosaik-password-strength-rule` | 20 |
 | [pattern](COMPONENTS.md#pattern) | `mosaik-pattern` | 23 |
-| [pendulum](COMPONENTS.md#pendulum) | `mosaik-pendulum` | 29 |
+| [pendulum](COMPONENTS.md#pendulum) | `mosaik-pendulum` | 27 |
 | [persona](COMPONENTS.md#persona) | `mosaik-persona` | 30 |
 | [perspective](COMPONENTS.md#perspective) | `mosaik-perspective` | 22 |
 | [pinBox](COMPONENTS.md#pinbox) | `mosaik-pinbox` | 34 |
 | [pip](COMPONENTS.md#pip) | `mosaik-pip` | 34 |
+| [pixelTransition](COMPONENTS.md#pixel-transition) | `mosaik-pixel-transition` | 27 |
 | [placeholder](COMPONENTS.md#placeholder) | `mosaik-placeholder` | 27 |
 | [popup](COMPONENTS.md#popup) | `mosaik-popup` | 28 |
 | [portal](COMPONENTS.md#portal) | `mosaik-portal` | 22 |
@@ -882,7 +915,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [pressButton](COMPONENTS.md#press-button) | `mosaik-press-button` | 44 |
 | [progressBar](COMPONENTS.md#progress-bar) | `mosaik-progress-bar` | 22 |
 | [progressRing](COMPONENTS.md#progress-ring) | `mosaik-progress-ring` | 31 |
-| [promptBox](COMPONENTS.md#prompt-box) | `mosaik-prompt-box` | 40 |
+| [promptBox](COMPONENTS.md#prompt-box) | `mosaik-prompt-box` | 46 |
 | [promptBoxAttachmentList](COMPONENTS.md#prompt-box-attachment-list) | `mosaik-prompt-box-attachment-list` | 29 |
 | [promptBoxQueue](COMPONENTS.md#prompt-box-queue) | `mosaik-prompt-box-queue` | 29 |
 | [promptBoxVoiceRecorderTool](COMPONENTS.md#prompt-box-voice-recorder-tool) | `mosaik-prompt-box-voice-recorder-tool` | 22 |
@@ -897,9 +930,9 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [resize](COMPONENTS.md#resize) | `mosaik-resize` | 22 |
 | [resizeAdorner](COMPONENTS.md#resize-adorner) | `mosaik-resize-adorner` | 28 |
 | [resizeThumb](COMPONENTS.md#resize-thumb) | `mosaik-resize-thumb` | 28 |
-| [reveal](COMPONENTS.md#reveal) | `mosaik-reveal` | 20 |
+| [reveal](COMPONENTS.md#reveal) | `mosaik-reveal` | 24 |
 | [ribbon](COMPONENTS.md#ribbon) | `mosaik-ribbon` | 30 |
-| [richTextBox](COMPONENTS.md#richtextbox) | `mosaik-richtextbox` | 70 |
+| [richTextBox](COMPONENTS.md#richtextbox) | `mosaik-richtextbox` | 89 |
 | [richTextBoxToolbox](COMPONENTS.md#richtextbox-toolbox) | `mosaik-richtextbox-toolbox` | 34 |
 | [ripple](COMPONENTS.md#ripple) | `mosaik-ripple` | 23 |
 | [router](COMPONENTS.md#router) | `mosaik-router` | 22 |
@@ -907,29 +940,31 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [routerLink](COMPONENTS.md#router-link) | `mosaik-router-link` | 22 |
 | [routerOutlet](COMPONENTS.md#router-outlet) | `mosaik-router-outlet` | 22 |
 | [scale](COMPONENTS.md#scale) | `mosaik-scale` | 22 |
-| [scheduler](COMPONENTS.md#scheduler) | `mosaik-scheduler` | 127 |
+| [scheduler](COMPONENTS.md#scheduler) | `mosaik-scheduler` | 170 |
 | [schedulerAgendaView](COMPONENTS.md#scheduler-agenda-view) | `mosaik-scheduler-agenda-view` | 40 |
 | [schedulerDatescale](COMPONENTS.md#scheduler-datescale) | `mosaik-scheduler-datescale` | 41 |
-| [schedulerEvent](COMPONENTS.md#scheduler-event) | `mosaik-scheduler-event` | 58 |
+| [schedulerEvent](COMPONENTS.md#scheduler-event) | `mosaik-scheduler-event` | 60 |
+| [schedulerLegend](COMPONENTS.md#scheduler-legend) | `mosaik-scheduler-legend` | 20 |
 | [schedulerMonthView](COMPONENTS.md#scheduler-month-view) | `mosaik-scheduler-month-view` | 80 |
 | [schedulerNowIndicator](COMPONENTS.md#scheduler-now-indicator) | `mosaik-scheduler-now-indicator` | 27 |
-| [schedulerTimeGridView](COMPONENTS.md#scheduler-time-grid-view) | `mosaik-scheduler-time-grid-view` | 89 |
-| [schedulerTimelineView](COMPONENTS.md#scheduler-timeline-view) | `mosaik-scheduler-timeline-view` | 66 |
+| [schedulerTimeGridView](COMPONENTS.md#scheduler-time-grid-view) | `mosaik-scheduler-time-grid-view` | 93 |
+| [schedulerTimelineView](COMPONENTS.md#scheduler-timeline-view) | `mosaik-scheduler-timeline-view` | 68 |
 | [schedulerTimescale](COMPONENTS.md#scheduler-timescale) | `mosaik-scheduler-timescale` | 35 |
+| [schedulerYearView](COMPONENTS.md#scheduler-year-view) | `mosaik-scheduler-year-view` | 78 |
 | [scroll](COMPONENTS.md#scroll) | `mosaik-scroll` | 24 |
-| [scrubSlider](COMPONENTS.md#scrub-slider) | `mosaik-scrub-slider` | 64 |
+| [scrubSlider](COMPONENTS.md#scrub-slider) | `mosaik-scrub-slider` | 77 |
 | [searchBox](COMPONENTS.md#searchbox) | `mosaik-searchbox` | 34 |
 | [segment](COMPONENTS.md#segment) | `mosaik-segment` | 35 |
 | [segmentBar](COMPONENTS.md#segment-bar) | `mosaik-segment-bar` | 25 |
 | [segmentItem](COMPONENTS.md#segment-item) | `mosaik-segment-item` | 34 |
 | [segmentLegend](COMPONENTS.md#segment-legend) | `mosaik-segment-legend` | 22 |
-| [segmentLegendItem](COMPONENTS.md#segment-legend-item) | `mosaik-segment-legend-item` | 25 |
+| [segmentLegendItem](COMPONENTS.md#segment-legend-item) | `mosaik-segment-legend-item` | 22 |
 | [segmentRing](COMPONENTS.md#segment-ring) | `mosaik-segment-ring` | 25 |
 | [select](COMPONENTS.md#select) | `mosaik-select` | 36 |
 | [selectItem](COMPONENTS.md#select-item) | `mosaik-select-item` | 34 |
 | [selectItemGroup](COMPONENTS.md#select-item-group) | `mosaik-select-item-group` | 39 |
 | [selectItemVisual](COMPONENTS.md#select-item-visual) | `mosaik-select-item-visual` | 22 |
-| [sheet](COMPONENTS.md#sheet) | `mosaik-sheet` | 41 |
+| [sheet](COMPONENTS.md#sheet) | `mosaik-sheet` | 43 |
 | [sheetContent](COMPONENTS.md#sheet-content) | `mosaik-sheet-content` | 22 |
 | [sheetFooter](COMPONENTS.md#sheet-footer) | `mosaik-sheet-footer` | 22 |
 | [sheetHeader](COMPONENTS.md#sheet-header) | `mosaik-sheet-header` | 22 |
@@ -937,6 +972,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [sheetHeaderText](COMPONENTS.md#sheet-header-text) | `mosaik-sheet-header-text` | 25 |
 | [signaturePad](COMPONENTS.md#signaturepad) | `mosaik-signaturepad` | 33 |
 | [skeleton](COMPONENTS.md#skeleton) | `mosaik-skeleton` | 29 |
+| [slideButton](COMPONENTS.md#slide-button) | `mosaik-slide-button` | 48 |
 | [slider](COMPONENTS.md#slider) | `mosaik-slider` | 65 |
 | [slider2](COMPONENTS.md#slider2) | `mosaik-slider2` | 22 |
 | [slider2Thumb](COMPONENTS.md#slider2-thumb) | `mosaik-slider2-thumb` | 23 |
@@ -946,16 +982,22 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [splitButton](COMPONENTS.md#split-button) | `mosaik-split-button` | 43 |
 | [stack](COMPONENTS.md#stack) | `mosaik-stack` | 22 |
 | [stepper](COMPONENTS.md#stepper) | `mosaik-stepper` | 40 |
-| [stepperItem](COMPONENTS.md#stepper-item) | `mosaik-stepper-item` | 25 |
+| [stepperItem](COMPONENTS.md#stepper-item) | `mosaik-stepper-item` | 26 |
 | [sticky](COMPONENTS.md#sticky) | `mosaik-sticky` | 24 |
+| [stories](COMPONENTS.md#stories) | `mosaik-stories` | 34 |
+| [storiesGroup](COMPONENTS.md#stories-group) | `mosaik-stories-group` | 16 |
+| [storiesItem](COMPONENTS.md#stories-item) | `mosaik-stories-item` | 20 |
+| [storiesTray](COMPONENTS.md#stories-tray) | `mosaik-stories-tray` | 18 |
+| [storiesTrayItem](COMPONENTS.md#stories-tray-item) | `mosaik-stories-tray-item` | 20 |
 | [successState](COMPONENTS.md#success-state) | `mosaik-success-state` | 29 |
-| [suggestionMenu](COMPONENTS.md#suggestion-menu) | `mosaik-suggestion-menu` | 25 |
+| [suggestionMenu](COMPONENTS.md#suggestion-menu) | `mosaik-suggestion-menu` | 32 |
 | [summary](COMPONENTS.md#summary) | `mosaik-summary` | 22 |
+| [swap](COMPONENTS.md#swap) | `mosaik-swap` | 33 |
 | [swipe](COMPONENTS.md#swipe) | `mosaik-swipe` | 22 |
 | [tab](COMPONENTS.md#tab) | `mosaik-tab` | 36 |
-| [tabItem](COMPONENTS.md#tab-item) | `mosaik-tab-item` | 25 |
+| [tabItem](COMPONENTS.md#tab-item) | `mosaik-tab-item` | 26 |
 | [tabPanel](COMPONENTS.md#tab-panel) | `mosaik-tab-panel` | 23 |
-| [tabStrip](COMPONENTS.md#tab-strip) | `mosaik-tab-strip` | 28 |
+| [tabStrip](COMPONENTS.md#tab-strip) | `mosaik-tab-strip` | 29 |
 | [tabStripGroupItem](COMPONENTS.md#tab-strip-group-item) | `mosaik-tab-strip-group-item` | 24 |
 | [tabStripItem](COMPONENTS.md#tab-strip-item) | `mosaik-tab-strip-item` | 36 |
 | [table](COMPONENTS.md#table) | `mosaik-table` | 38 |
@@ -969,9 +1011,11 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [tableHeader](COMPONENTS.md#table-header) | `mosaik-table-header` | 28 |
 | [tableHeaderCell](COMPONENTS.md#table-header-cell) | `mosaik-table-header-cell` | 31 |
 | [tableHeaderRow](COMPONENTS.md#table-header-row) | `mosaik-table-header-row` | 28 |
+| [tagPile](COMPONENTS.md#tag-pile) | `mosaik-tag-pile` | 27 |
 | [text](COMPONENTS.md#text) | `mosaik-text` | 34 |
 | [textBox](COMPONENTS.md#textbox) | `mosaik-textbox` | 67 |
-| [textEffect](COMPONENTS.md#text-effect) | `mosaik-text-effect` | 19 |
+| [textDiff](COMPONENTS.md#text-diff) | `mosaik-text-diff` | 25 |
+| [textEffect](COMPONENTS.md#text-effect) | `mosaik-text-effect` | 26 |
 | [textFormat](COMPONENTS.md#text-format) | `mosaik-text-format` | 22 |
 | [thumb](COMPONENTS.md#thumb) | `mosaik-thumb` | 27 |
 | [thumbnail](COMPONENTS.md#thumbnail) | `mosaik-thumbnail` | 23 |
@@ -990,7 +1034,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [timelineSeparator](COMPONENTS.md#timeline-separator) | `mosaik-timeline-separator` | 25 |
 | [titleBar](COMPONENTS.md#title-bar) | `mosaik-title-bar` | 22 |
 | [titleLayout](COMPONENTS.md#title-layout) | `mosaik-title-layout` | 23 |
-| [toast](COMPONENTS.md#toast) | `mosaik-toast` | 42 |
+| [toast](COMPONENTS.md#toast) | `mosaik-toast` | 44 |
 | [toastActions](COMPONENTS.md#toast-actions) | `mosaik-toast-actions` | 22 |
 | [toggleButton](COMPONENTS.md#toggle-button) | `mosaik-toggle-button` | 42 |
 | [toggleButtonGroup](COMPONENTS.md#toggle-button-group) | `mosaik-toggle-button-group` | 28 |
@@ -998,10 +1042,11 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [toggletip](COMPONENTS.md#toggletip) | `mosaik-toggletip` | 24 |
 | [toolbar](COMPONENTS.md#toolbar) | `mosaik-toolbar` | 36 |
 | [tooltip](COMPONENTS.md#tooltip) | `mosaik-tooltip` | 29 |
-| [tour](COMPONENTS.md#tour) | `mosaik-tour` | 30 |
+| [tour](COMPONENTS.md#tour) | `mosaik-tour` | 32 |
 | [tourAnchor](COMPONENTS.md#tour-anchor) | `mosaik-tour-anchor` | 24 |
 | [tourNav](COMPONENTS.md#tour-nav) | `mosaik-tour-nav` | 31 |
 | [tourStep](COMPONENTS.md#tour-step) | `mosaik-tour-step` | 34 |
+| [translationBox](COMPONENTS.md#translationbox) | `mosaik-translationbox` | 41 |
 | [tree](COMPONENTS.md#tree) | `mosaik-tree` | 22 |
 | [treeItem](COMPONENTS.md#tree-item) | `mosaik-tree-item` | 31 |
 | [upDownSpinner](COMPONENTS.md#updown-spinner) | `mosaik-updown-spinner` | 22 |
@@ -1010,7 +1055,7 @@ A page with a `Theme2` / `provideTheme()` provider carries 654 custom properties
 | [walletCard](COMPONENTS.md#wallet-card) | `mosaik-wallet-card` | 53 |
 | [wheelPicker](COMPONENTS.md#wheel-picker) | `mosaik-wheel-picker` | 29 |
 | [wizard](COMPONENTS.md#wizard) | `mosaik-wizard` | 23 |
-| [wizardStep](COMPONENTS.md#wizard-step) | `mosaik-wizard-step` | 22 |
+| [wizardStep](COMPONENTS.md#wizard-step) | `mosaik-wizard-step` | 23 |
 | [wrap](COMPONENTS.md#wrap) | `mosaik-wrap` | 22 |
 <!-- /design-md:component-index -->
 

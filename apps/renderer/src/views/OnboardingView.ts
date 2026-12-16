@@ -7,7 +7,7 @@ import {
   type OnInit,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular';
+import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular/runtime';
 import { ButtonComponent } from '@pixel-brewery/mosaik-elements-angular/components/button';
 import { IconComponent } from '@pixel-brewery/mosaik-elements-angular/components/icon';
 import {

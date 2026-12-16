@@ -56,7 +56,10 @@
     max="55%"
     lock="end"
     fit="both"
-    [intl]="{ resizeLabel: ('loc.resonanz.layout.resizeAnalysis' | translate) }"
+    [intl]="{
+      resizeLabel: ('loc.resonanz.layout.resizeAnalysis' | translate),
+      resizePanelLabel: ('loc.resonanz.layout.resizeAnalysis' | translate),
+    }"
   >
     <section slot="start" class="analysis-pane" test-id="summary-panel">
       <div class="section-heading">

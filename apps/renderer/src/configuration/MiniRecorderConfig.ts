@@ -1,12 +1,14 @@
 import { provideZonelessChangeDetection, type ApplicationConfig } from '@angular/core';
 import {
   provideDefaultIconSet,
-  provideIconSet,
   provideIcons,
-  provideTheme,
+  provideIconSet,
+} from '@pixel-brewery/mosaik-elements-angular/cdk/icon';
+import { provideTheme } from '@pixel-brewery/mosaik-elements-angular/cdk/theme';
+import {
   provideTranslationRegistry,
   provideTranslations,
-} from '@pixel-brewery/mosaik-elements-angular';
+} from '@pixel-brewery/mosaik-elements-angular/cdk/translate';
 import { ReiconAliases } from '@pixel-brewery/mosaik-elements-foundation/icons/reicon';
 import { SohoTheme } from '@pixel-brewery/mosaik-themes';
 import { translations } from '@resonanz/intl';

@@ -1,5 +1,5 @@
 import { DestroyRef, Injectable, effect, inject, signal } from '@angular/core';
-import { ThemeService } from '@pixel-brewery/mosaik-elements-angular';
+import { ThemeService } from '@pixel-brewery/mosaik-elements-angular/cdk/theme';
 import { LibraryStore } from './LibraryStore';
 
 /** Applies the exported Resonanz palette on Soho and follows system changes by default. */

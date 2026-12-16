@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { FormFieldDirective, TypographyDirective } from '@pixel-brewery/mosaik-elements-angular';
+import { TypographyDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/directives';
+import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular/runtime';
 import { ButtonComponent } from '@pixel-brewery/mosaik-elements-angular/components/button';
 import { CardComponent } from '@pixel-brewery/mosaik-elements-angular/components/card';
 import { PasswordBoxComponent } from '@pixel-brewery/mosaik-elements-angular/components/password-box';
