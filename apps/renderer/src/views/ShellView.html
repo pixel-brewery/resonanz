@@ -5,7 +5,10 @@
     resonanzSplitLayout="workspace-navigation"
     splitInitialPosition="236px"
     [splitLayoutActive]="!presenter.focusMode()"
-    [intl]="{ resizeLabel: ('loc.resonanz.layout.resizeNavigation' | translate) }"
+    [intl]="{
+      resizeLabel: ('loc.resonanz.layout.resizeNavigation' | translate),
+      resizePanelLabel: ('loc.resonanz.layout.resizeNavigation' | translate),
+    }"
     lock="start"
     min="200px"
     max="27%"

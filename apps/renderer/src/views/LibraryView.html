@@ -163,7 +163,10 @@
       splitInitialPosition="380px"
       [splitLayoutActive]="presenter.selected() !== null"
       [class.without-preview]="presenter.selected() === null"
-      [intl]="{ resizeLabel: ('loc.resonanz.layout.resizeLibrary' | translate) }"
+      [intl]="{
+        resizeLabel: ('loc.resonanz.layout.resizeLibrary' | translate),
+        resizePanelLabel: ('loc.resonanz.layout.resizeLibrary' | translate),
+      }"
       lock="end"
       min="280px"
       max="55%"

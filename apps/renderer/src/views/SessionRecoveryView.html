@@ -8,7 +8,10 @@
     max="55%"
     lock="end"
     fit="both"
-    [intl]="{ resizeLabel: ('loc.resonanz.layout.resizeRecovery' | translate) }"
+    [intl]="{
+      resizeLabel: ('loc.resonanz.layout.resizeRecovery' | translate),
+      resizePanelLabel: ('loc.resonanz.layout.resizeRecovery' | translate),
+    }"
   >
     <main slot="start">
       <resonanz-pipeline-steps [items]="presenter.pipelineItems()" />
