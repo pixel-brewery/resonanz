@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular';
+import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular/runtime';
 import { ButtonComponent } from '@pixel-brewery/mosaik-elements-angular/components/button';
 import { IconComponent } from '@pixel-brewery/mosaik-elements-angular/components/icon';
 import { KbdComponent } from '@pixel-brewery/mosaik-elements-angular/components/kbd';

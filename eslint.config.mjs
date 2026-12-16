@@ -44,6 +44,29 @@ export default [
     },
   },
   {
+    files: ['apps/renderer/**/*.ts', 'libs/**/*.ts'],
+    rules: {
+      // The main entries of Mosaik register or pull in every element and defeat tree shaking.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@pixel-brewery/mosaik-elements-foundation',
+              message:
+                'The Foundation main entry registers every Mosaik element. Import from the entry that declares the name, such as @pixel-brewery/mosaik-elements-foundation/components/<name>, or from @pixel-brewery/mosaik-elements.',
+            },
+            {
+              name: '@pixel-brewery/mosaik-elements-angular',
+              message:
+                'Import Mosaik Angular symbols from their entry point: @pixel-brewery/mosaik-elements-angular/components/<name>, /cdk/<name> or /runtime.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: catalogs,
     plugins: { json },
     language: 'json/json',

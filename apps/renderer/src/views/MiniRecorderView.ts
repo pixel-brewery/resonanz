@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ThemeService } from '@pixel-brewery/mosaik-elements-angular';
+import { ThemeService } from '@pixel-brewery/mosaik-elements-angular/cdk/theme';
 import {
   initialMiniRecorderSnapshot,
   type IMiniRecorderSnapshot,

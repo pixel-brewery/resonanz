@@ -12,7 +12,8 @@ import {
 } from '@resonanz/contracts';
 import { translate } from '@resonanz/intl';
 import { RouterLink } from '@angular/router';
-import { FormFieldDirective, TextFormatterDirective } from '@pixel-brewery/mosaik-elements-angular';
+import { TextFormatterDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/directives';
+import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular/runtime';
 import { ButtonComponent } from '@pixel-brewery/mosaik-elements-angular/components/button';
 import { IconComponent } from '@pixel-brewery/mosaik-elements-angular/components/icon';
 import { PromptBoxComponent } from '@pixel-brewery/mosaik-elements-angular/components/prompt-box';

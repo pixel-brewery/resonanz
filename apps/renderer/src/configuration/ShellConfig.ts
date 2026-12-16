@@ -6,16 +6,20 @@ import { translations } from '@resonanz/intl';
 import { LOCALE_ID, provideZonelessChangeDetection, type ApplicationConfig } from '@angular/core';
 import { provideRouter, withHashLocation } from '@angular/router';
 import {
-  provideAppComponent,
   provideDefaultIconSet,
-  provideIconSet,
   provideIcons,
-  provideTheme,
-  provideTranslationRegistry,
-  provideTranslations,
+  provideIconSet,
+} from '@pixel-brewery/mosaik-elements-angular/cdk/icon';
+import {
   provideToasts,
   withToastStackBehavior,
-} from '@pixel-brewery/mosaik-elements-angular';
+} from '@pixel-brewery/mosaik-elements-angular/cdk/overlays';
+import { provideTheme } from '@pixel-brewery/mosaik-elements-angular/cdk/theme';
+import {
+  provideTranslationRegistry,
+  provideTranslations,
+} from '@pixel-brewery/mosaik-elements-angular/cdk/translate';
+import { provideAppComponent } from '@pixel-brewery/mosaik-elements-angular/components/shell';
 import { ReiconAliases } from '@pixel-brewery/mosaik-elements-foundation/icons/reicon';
 import { SohoTheme } from '@pixel-brewery/mosaik-themes';
 import { RealtimeAudioWorkletModuleLoader, provideAudioServices } from '@resonanz/audio';

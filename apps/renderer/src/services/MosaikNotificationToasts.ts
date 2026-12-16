@@ -1,6 +1,6 @@
 // #region Imports
 import { Injectable, inject } from '@angular/core';
-import { ToastService } from '@pixel-brewery/mosaik-elements-angular';
+import { ToastService } from '@pixel-brewery/mosaik-elements-angular/cdk/overlays';
 import { isTranslationKey } from '@resonanz/intl';
 import type { INotificationAction, INotificationMessage } from './INotificationMessage';
 import type { INotificationToasts } from './NotificationToasts';

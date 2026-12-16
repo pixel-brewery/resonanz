@@ -13,7 +13,7 @@ import {
   inject,
 } from '@angular/core';
 import { form } from '@angular/forms/signals';
-import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular';
+import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular/runtime';
 import { SearchBoxComponent } from '@pixel-brewery/mosaik-elements-angular/components/search-box';
 import { ButtonComponent } from '@pixel-brewery/mosaik-elements-angular/components/button';
 import type { IProcessingStep } from '@resonanz/contracts';

@@ -1,6 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslateService } from '@pixel-brewery/mosaik-elements-angular';
+import { TranslateService } from '@pixel-brewery/mosaik-elements-angular/cdk/translate';
 import { map } from 'rxjs';
 import { isTranslationKey, uiLanguage, type TranslationKey, type UiLanguage } from '@resonanz/intl';
 
