@@ -637,7 +637,8 @@ async function verifyDesktopLayout() {
     `mosaik-dialog-content:has([test-id="${contentTestId}"]) [part="scroller"]`;
   const settleDialog = (contentTestId) =>
     page.locator(`mosaik-dialog:has([test-id="${contentTestId}"])`).evaluate((dialog) =>
-      Promise.all(
+      // A cancelled animation rejects `finished`; the surface is at rest either way.
+      Promise.allSettled(
         dialog.shadowRoot
           .querySelector('[part="root"]')
           .getAnimations()
