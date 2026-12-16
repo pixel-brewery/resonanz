@@ -1,0 +1,48 @@
+<ng-template mosaikDialogHeader>
+  <mosaik-dialog-header>
+    <div slot="header" class="dialog-header">
+      <span class="warning-icon" aria-hidden="true">!</span>
+      <h2>{{ presenter.title | message }}</h2>
+    </div>
+  </mosaik-dialog-header>
+</ng-template>
+<ng-template mosaikDialogContent>
+  @let details = presenter.details();
+  @let blockedReason = presenter.blockedReason();
+  <div class="dialog-content" test-id="confirmation-content" [attr.aria-busy]="presenter.busy()">
+    <p>{{ presenter.description | message }}</p>
+    @if (details.length) {
+      <ul>
+        @for (detail of details; track $index) {
+          <li>{{ detail | message }}</li>
+        }
+      </ul>
+    }
+    @if (presenter.warning) {
+      <p class="caption">{{ presenter.warning | message }}</p>
+    }
+    @if (blockedReason) {
+      <p class="blocked" role="status">{{ blockedReason | message }}</p>
+    }
+  </div>
+</ng-template>
+<ng-template mosaikDialogFooter>
+  @let busy = presenter.busy();
+  <footer class="dialog-actions" test-id="confirmation-actions">
+    <mosaik-button
+      test-id="cancel-confirmation"
+      [label]="'loc.resonanz.common.cancel' | translate"
+      appearance="outline"
+      [disabled]="busy"
+      [presenterCommand]="{ click: presenter.cancelCommand }"
+    /><mosaik-button
+      [attr.test-id]="presenter.confirmTestId"
+      [label]="presenter.confirmLabel | message"
+      appearance="solid"
+      variant="danger"
+      [disabled]="busy || !!presenter.blockedReason()"
+      [isBusy]="busy"
+      [presenterCommand]="{ click: presenter.confirmCommand }"
+    />
+  </footer>
+</ng-template>

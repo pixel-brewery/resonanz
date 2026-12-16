@@ -1,0 +1,56 @@
+.dialog-title {
+  margin: 0;
+  padding: 22px 22px 0;
+  font: var(--mosaik-typography-subtitle1);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 6px 22px 0;
+  overflow-wrap: anywhere;
+}
+.dialog-content > * {
+  flex: 0 0 auto;
+}
+p {
+  margin: 0;
+  color: var(--mosaik-scheme-lowlight);
+  line-height: 1.5;
+}
+.contents {
+  border-radius: 10px;
+  border: 1px solid var(--mosaik-scheme-highlight);
+}
+.content-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+}
+.content-row + .content-row {
+  border-top: 1px solid var(--mosaik-scheme-highlight);
+}
+.content-row mosaik-icon {
+  flex: 0 0 auto;
+}
+.content-label {
+  flex: 1;
+  min-width: 0;
+}
+.content-detail {
+  max-width: 44%;
+  text-align: right;
+  color: var(--mosaik-scheme-lowlight);
+  font: var(--mosaik-typography-caption);
+}
+.dialog-actions {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 22px 22px;
+}

@@ -10,10 +10,10 @@ import type { IRecordingSnapshot } from '../audio/IRecordingSnapshot';
 import type { ILiveConversationSnapshot } from '../audio/ILiveConversationSnapshot';
 import { RecordingCoordinator } from '../audio/RecordingCoordinator';
 import { LiveConversationCoordinator } from '../audio/LiveConversationCoordinator';
-import { DesktopApi } from '../services/DesktopApi';
-import { LibraryStore } from '../services/LibraryStore';
-import { NativeTranscriptionService } from '../services/NativeTranscriptionService';
-import { CapturePresenter } from './CapturePresenter';
+import { DesktopApi } from './DesktopApi';
+import { LibraryStore } from './LibraryStore';
+import { NativeTranscriptionService } from './NativeTranscriptionService';
+import { CaptureStore } from './CaptureStore';
 import { AudioBrowserRuntime } from '../audio/AudioBrowserRuntime';
 import type { ICapturePauseEvent } from '../audio/ICapturePauseEvent';
 import type { IInputActivityEvent } from '../audio/IInputActivityEvent';
@@ -85,7 +85,7 @@ function scope() {
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
-      CapturePresenter,
+      CaptureStore,
       { provide: DesktopApi, useValue: api },
       { provide: LibraryStore, useValue: library },
       { provide: Router, useValue: { navigate: vi.fn(async () => true) } },
@@ -102,7 +102,7 @@ function scope() {
       { provide: AudioBrowserRuntime, useValue: { now: () => now } },
     ],
   });
-  const presenter = TestBed.inject(CapturePresenter);
+  const presenter = TestBed.inject(CaptureStore);
   TestBed.tick();
   const frame = (atMs: number, rms = 0, conversation = false) => {
     now = atMs;
@@ -123,7 +123,7 @@ function scope() {
   };
 }
 
-describe('CapturePresenter', () => {
+describe('CaptureStore', () => {
   it('journals only opted-in observed pauses and completes an existing note after the preference changes', async () => {
     const { pauses, settings, api, sessionId } = scope();
     const pause = { id: crypto.randomUUID(), atMs: 500 };

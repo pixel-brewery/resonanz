@@ -1,8 +1,8 @@
-import { translate, uiLanguage } from '@resonanz/intl';
 // #region Imports
-import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, max, maxLength, min, pattern, required } from '@angular/forms/signals';
+import { ViewPresenter, command } from '@pixel-brewery/presenter-angular';
 import { assistantConfigurationKey as bindingKey } from '@resonanz/contracts';
 import type {
   AppEvent,
@@ -10,9 +10,14 @@ import type {
   ISettings,
   ResponsePayload,
 } from '@resonanz/contracts';
+import { translate, uiLanguage } from '@resonanz/intl';
+import type { IStorageSegment } from '../components/storage-breakdown/IStorageSegment';
+import { CaptureStore } from '../services/CaptureStore';
+import { ConfirmationDialog } from '../services/ConfirmationDialog';
 import { DesktopApi } from '../services/DesktopApi';
 import { LibraryStore } from '../services/LibraryStore';
-import { CapturePresenter } from './CapturePresenter';
+import { TranslateFacade } from '../services/TranslateFacade';
+import { UpdateStore } from '../services/UpdateStore';
 import type { ISettingsFormModel } from './ISettingsFormModel';
 // #endregion
 
@@ -92,9 +97,13 @@ function isAccountInteraction(interaction: NonNullable<LoginEvent['interaction']
 
 /** Owns explicit local-account authentication and native speech preferences. */
 @Injectable()
-export class SettingsPresenter {
+export class SettingsViewPresenter extends ViewPresenter {
   // #region Fields
   private readonly _api = inject(DesktopApi);
+  private readonly _intl = inject(TranslateFacade);
+  private readonly _filter = signal({ text: '' });
+  private readonly _activeSection = signal('recording');
+  private readonly _connectionOpen = signal(false);
   private readonly _model = signal<ISettingsFormModel>(editable(inject(LibraryStore).settings()));
   private readonly _loginFields = signal<Record<string, string>>({});
   private readonly _earlyLoginEvents = new Map<string, LoginEvent>();
@@ -113,7 +122,7 @@ export class SettingsPresenter {
   private _savedModel = '';
   private readonly _autosave = signal(false);
   public readonly library = inject(LibraryStore);
-  public readonly capture = inject(CapturePresenter);
+  public readonly capture = inject(CaptureStore);
   public readonly saving = signal(false);
   public readonly checking = signal(false);
   public readonly saved = signal(false);
@@ -183,11 +192,205 @@ export class SettingsPresenter {
     pattern(schema.audioRetentionDays, /^(?:never|30|90)$/u);
   });
   public readonly loginForm = form(this._loginFields);
+  public readonly updates = inject(UpdateStore);
+  public readonly searchForm = form(this._filter);
+  public readonly activeSection = this._activeSection.asReadonly();
+  public readonly connectionOpen = this._connectionOpen.asReadonly();
+  public readonly sections = [
+    {
+      id: 'recording',
+      label: 'loc.resonanz.capture.recording',
+      search: 'loc.resonanz.settings.recordingSearch',
+      icon: 'mic',
+    },
+    {
+      id: 'assistant',
+      label: 'loc.resonanz.settings.assistant',
+      search: 'loc.resonanz.settings.assistantSearch',
+      icon: 'claude',
+    },
+    {
+      id: 'transcription',
+      label: 'loc.resonanz.settings.transcription',
+      search: 'loc.resonanz.settings.transcriptionSearch',
+      icon: 'comment',
+    },
+    {
+      id: 'profile',
+      label: 'loc.resonanz.settings.you',
+      search: 'loc.resonanz.settings.profileSearch',
+      icon: 'person',
+    },
+    {
+      id: 'speech',
+      label: 'loc.resonanz.nav.voice',
+      search: 'loc.resonanz.settings.speechSearch',
+      icon: 'sparkle',
+    },
+    {
+      id: 'storage',
+      label: 'loc.resonanz.settings.storage',
+      search: 'loc.resonanz.settings.storageSearch',
+      icon: 'folder',
+    },
+    {
+      id: 'shortcuts',
+      label: 'loc.resonanz.settings.shortcuts',
+      search: 'loc.resonanz.settings.shortcutsSearch',
+      icon: 'play',
+    },
+    {
+      id: 'appearance',
+      label: 'loc.resonanz.settings.appearance',
+      search: 'loc.resonanz.settings.appearanceSearch',
+      icon: 'settings',
+    },
+    {
+      id: 'updates',
+      label: 'loc.resonanz.settings.updates',
+      search: 'loc.resonanz.settings.updatesSearch',
+      icon: 'refresh',
+    },
+  ] as const;
+  /** Which sections match the sidebar search in the interface language. */
+  public readonly visibility = computed<Readonly<Record<string, boolean>>>(() => {
+    const query = this._filter().text.trim().toLocaleLowerCase(this._intl.locale());
+    return Object.fromEntries(
+      this.sections.map((section) => [
+        section.id,
+        !query ||
+          (this._intl.message(section.label) + ' ' + this._intl.message(section.search))
+            .toLocaleLowerCase(this._intl.locale())
+            .includes(query),
+      ]),
+    );
+  });
+  public readonly noMatches = computed(() =>
+    Object.values(this.visibility()).every((value) => !value),
+  );
+  public readonly conversationLanguage = computed(() =>
+    this._intl.languageName(this.form.locale().value()),
+  );
+  public readonly recognitionAvailable = computed(() => {
+    const capabilities = this.library.capabilities();
+    return (
+      !!capabilities?.nativeConversation &&
+      capabilities.speechLocales.includes(this.form.locale().value())
+    );
+  });
+  public readonly storageSegments = computed<readonly IStorageSegment[]>(() => {
+    const usage = this.library.storage();
+    return [
+      {
+        id: 'recordings',
+        label: 'loc.resonanz.settings.storageRecordings',
+        bytes: usage?.audioBytes ?? 0,
+        variant: 'primary',
+      },
+      {
+        id: 'transcripts',
+        label: 'loc.resonanz.settings.storageTranscripts',
+        bytes: usage?.transcriptBytes ?? 0,
+        variant: 'info',
+      },
+      {
+        id: 'analyses',
+        label: 'loc.resonanz.settings.storageAnalyses',
+        bytes: (usage?.analysisBytes ?? 0) + (usage?.metadataBytes ?? 0),
+        variant: 'highlight',
+      },
+    ];
+  });
+  public readonly shortcuts = computed(() => {
+    const modifiers =
+      this.library.capabilities()?.platform === 'darwin' ? ['⌥', '⌘'] : ['Ctrl', 'Alt'];
+    return [
+      {
+        id: 'recording',
+        label: 'loc.resonanz.settings.shortcutRecording',
+        keys: [...modifiers, 'R'],
+      },
+      { id: 'mark', label: 'loc.resonanz.settings.shortcutMark', keys: [...modifiers, 'M'] },
+      { id: 'pause', label: 'loc.resonanz.settings.shortcutPause', keys: [...modifiers, 'P'] },
+      {
+        id: 'voice',
+        label: 'loc.resonanz.settings.shortcutVoice',
+        keys: [...modifiers, this._intl.t('loc.resonanz.settings.spaceKey')],
+      },
+    ];
+  });
+  /** One-line description of the update state for the Updates section. */
+  public readonly updateStatus = computed(() => {
+    const state = this.updates.state();
+    if (!state) return this._intl.t('loc.resonanz.update.unknown');
+    switch (state.kind) {
+      case 'disabled':
+        return this._intl.t(
+          state.reason === 'development'
+            ? 'loc.resonanz.update.disabledDevelopment'
+            : state.reason === 'unsupported-platform'
+              ? 'loc.resonanz.update.disabledPlatform'
+              : 'loc.resonanz.update.disabledFeed',
+        );
+      case 'checking':
+        return this._intl.t('loc.resonanz.update.checking');
+      case 'available':
+        return this._intl.t('loc.resonanz.update.availableTitle', state.targetVersion);
+      case 'downloading':
+        return this._intl.t(
+          'loc.resonanz.update.downloadingProgress',
+          Math.round((state.progress ?? 0) * 100),
+        );
+      case 'ready':
+        return this._intl.t('loc.resonanz.update.readyTitle', state.targetVersion);
+      case 'failed':
+        return this._intl.message(state.message);
+      default:
+        return state.lastCheckedAt
+          ? this._intl.t(
+              'loc.resonanz.update.upToDateChecked',
+              new Date(state.lastCheckedAt).toLocaleString(this._intl.locale(), {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              }),
+            )
+          : this._intl.t('loc.resonanz.update.notChecked');
+    }
+  });
+  /** Reviewable scope of the library deletion shown by the confirmation dialog. */
+  public readonly clearDetails = computed<readonly string[]>(() => [
+    this._intl.t('loc.resonanz.settings.clearSessions', this.library.sessions().length),
+    'loc.resonanz.settings.clearContents',
+  ]);
+  public readonly selectSectionCommand = command<string>((id) => this._activeSection.set(id));
+  public readonly loadDevicesCommand = command<void>(() => void this.capture.loadDevices());
+  public readonly selectProviderCommand = command<'codex' | 'claude'>((provider) =>
+    this.selectProvider(provider),
+  );
+  public readonly chooseProviderCommand = command<'codex' | 'claude'>((provider) =>
+    this.chooseProvider(provider),
+  );
+  public readonly setContextCommand = command<ISettingsFormModel['context']>((context) =>
+    this.form.context().value.set(context),
+  );
+  public readonly setSpeechRateIndexCommand = command<number>((index) =>
+    this.setSpeechRateIndex(index),
+  );
+  public readonly connectCommand = command<string>((methodId) => void this.connect(methodId));
+  public readonly logoutCommand = command<void>(() => void this.logout());
+  public readonly testAssistantCommand = command<void>(() => void this.testAssistant());
+  public readonly saveAndCheckCommand = command<void>(() => void this.saveAndCheck());
+  public readonly revealCommand = command<void>(() => void this.reveal());
+  public readonly requestClearLibraryCommand = command<void>(() => this.requestClearLibrary());
+  public readonly downloadUpdateCommand = command<void>(() => void this.updates.download());
+  public readonly installUpdateCommand = command<void>(() => void this.updates.install());
+  public readonly checkUpdatesCommand = command<void>(() => void this.updates.check());
   // #endregion
 
   // #region Ctor
   /** Correlates native events and invalidates observations when the editable account changes. */
   public constructor() {
+    super();
     effect(() => {
       const language = this._model().uiLanguage;
       if (!this._autosave() || language === (this.library.settings().uiLanguage ?? 'en')) return;
@@ -213,7 +416,31 @@ export class SettingsPresenter {
       const binding = bindingKey(assistantSelection(this._model()));
       untracked(() => this.observeBinding(binding));
     });
-    inject(DestroyRef).onDestroy(() => {
+    inject(ConfirmationDialog).bind(this.confirmingClear, {
+      title: 'loc.resonanz.settings.clearTitle',
+      description: 'loc.resonanz.settings.clearDescription',
+      details: this.clearDetails,
+      warning: 'loc.resonanz.settings.clearWarning',
+      confirmLabel: 'loc.resonanz.settings.clearConfirm',
+      confirmTestId: 'confirm-clear-library',
+      blockedReason: this.clearBlockedReason,
+      busy: this.clearingLibrary,
+      confirm: () => void this.clearLibrary(),
+      cancel: () => this.cancelClearLibrary(),
+    });
+  }
+  // #endregion
+
+  // #region Methods
+  /** Starts the page's initial load when its View initializes. */
+  public override initialize(): void {
+    super.initialize();
+    this.activate();
+  }
+
+  /** Flushes a pending valid autosave, then releases timers, status and the owned login flow. */
+  public override dispose(): void {
+    if (!this._destroyed) {
       if (
         this._autosave() &&
         !this.capture.active() &&
@@ -227,13 +454,12 @@ export class SettingsPresenter {
       if (this._saveTimer) clearTimeout(this._saveTimer);
       this.invalidateStatus();
       void this.detachLogin().catch(() => undefined);
-    });
+    }
+    super.dispose();
   }
-  // #endregion
 
-  // #region Methods
   /** Loads persisted choices and performs a bounded, read-only connection check. */
-  public async initialize(): Promise<void> {
+  public async load(): Promise<void> {
     await this.library.refresh();
     if (this._destroyed) return;
     this._model.set(editable(this.library.settings()));
@@ -244,6 +470,33 @@ export class SettingsPresenter {
   public enableAutosave(): void {
     this._savedModel = JSON.stringify(this._model());
     this._autosave.set(true);
+  }
+
+  /** Chooses a provider, or tests an already authenticated choice, and reveals its connection. */
+  public chooseProvider(provider: 'codex' | 'claude'): void {
+    if (this.form.provider().value() !== provider) this.selectProvider(provider);
+    else if (this.status()?.authenticated) {
+      void this.testAssistant();
+      return;
+    }
+    this._connectionOpen.set(true);
+  }
+
+  /** Reveals the local data directory in the native file manager. */
+  public async reveal(): Promise<void> {
+    try {
+      await this._api.request('storage.reveal', {});
+    } catch (error) {
+      this.library.report(error);
+    }
+  }
+
+  /** Measures storage, loads persisted choices and then enables immediate autosave. */
+  protected activate(): void {
+    void this.library.refreshStorage();
+    void this.load()
+      .then(() => this.enableAutosave())
+      .catch((error) => this.library.report(error));
   }
   /** Maps the five visual positions to native pacing without rewriting an untouched custom rate. */
   public setSpeechRateIndex(index: number): void {

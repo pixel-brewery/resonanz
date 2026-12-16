@@ -632,6 +632,18 @@ async function verifyDesktopLayout() {
       );
     }
   };
+  // A Mosaik dialog scrolls its content in its own scroller and animates in; measure it at rest.
+  const dialogScroller = (contentTestId) =>
+    `mosaik-dialog-content:has([test-id="${contentTestId}"]) [part="scroller"]`;
+  const settleDialog = (contentTestId) =>
+    page.locator(`mosaik-dialog:has([test-id="${contentTestId}"])`).evaluate((dialog) =>
+      Promise.all(
+        dialog.shadowRoot
+          .querySelector('[part="root"]')
+          .getAnimations()
+          .map((animation) => animation.finished),
+      ),
+    );
   const split = (key) => page.locator(`mosaik-split[resonanzSplitLayout="${key}"]`);
   const paneWidths = (key) =>
     split(key).evaluate((element) =>
@@ -1311,21 +1323,31 @@ async function verifyDesktopLayout() {
     await navigate(`#/session/${fixtureId}?tab=ring`, 'session-ring-split', compact);
     await menuAction('delete-session');
     await control('delete-session-content').waitFor({ state: 'visible' });
-    const modalBounds = await page.locator('resonanz-delete-dialog').boundingBox();
+    await settleDialog('delete-session-content');
+    // Mosaik's dialog service attaches the modal backdrop as a CDK overlay backdrop.
+    const modalBounds = await page.locator('.mosaik-cdk-backdrop').last().boundingBox();
     assert.equal(modalBounds.x, 0, 'Session modal covers navigation as well as the workspace');
     assert.equal(modalBounds.width, compact.width, 'Session modal covers the native window width');
-    await assertInside('resonanz-delete-dialog footer > *', 'long-title deletion dialog actions');
-    await scrollBody('[test-id="delete-session-content"]', 'resonanz-delete-dialog footer', false);
+    await assertInside(
+      '[test-id="delete-session-actions"] > *',
+      'long-title deletion dialog actions',
+    );
+    await scrollBody(
+      dialogScroller('delete-session-content'),
+      '[test-id="delete-session-actions"]',
+      false,
+    );
     await captureDiagnosticImage('layout-delete-dialog.png');
     await page.keyboard.press('Escape');
     await control('delete-session-content').waitFor({ state: 'hidden' });
     await navigate('#/settings', 'settings-view', compact);
     await control('clear-library').click();
     await control('confirmation-content').waitFor({ state: 'visible' });
-    await assertInside('resonanz-confirmation-dialog footer > *', 'confirmation dialog actions');
+    await settleDialog('confirmation-content');
+    await assertInside('[test-id="confirmation-actions"] > *', 'confirmation dialog actions');
     await scrollBody(
-      '[test-id="confirmation-content"]',
-      'resonanz-confirmation-dialog footer',
+      dialogScroller('confirmation-content'),
+      '[test-id="confirmation-actions"]',
       false,
     );
     await captureDiagnosticImage('layout-confirmation-dialog.png');
@@ -1699,9 +1721,9 @@ try {
   );
   const beforeCancelledClear = (await request('bootstrap.get')).sessions.length;
   await control('clear-library').click();
-  await page.getByRole('alertdialog').waitFor({ state: 'visible' });
+  await control('confirmation-content').waitFor({ state: 'visible' });
   await control('cancel-confirmation').click();
-  await page.getByRole('alertdialog').waitFor({ state: 'hidden' });
+  await control('confirmation-content').waitFor({ state: 'hidden' });
   assert.equal((await request('bootstrap.get')).sessions.length, beforeCancelledClear);
   passed('keyless native speech preferences persist through the actual settings UI');
   await openSession(recordedId);
@@ -1763,7 +1785,7 @@ try {
     async () => (await request('bootstrap.get')).sessions.length === 0,
     'explicitly confirmed complete library deletion',
   );
-  await page.getByRole('alertdialog').waitFor({ state: 'hidden' });
+  await control('confirmation-content').waitFor({ state: 'hidden' });
   assert.equal((await request('bootstrap.get')).collections.length, 0);
   assert.deepEqual((await request('bootstrap.get')).settings, keptSettings);
   assert.equal((await request('assistant.status')).authenticated, false);

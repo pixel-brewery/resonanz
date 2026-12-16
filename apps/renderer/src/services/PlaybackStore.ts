@@ -2,7 +2,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { AudioPlayer, TextToSpeechService } from '@resonanz/audio';
-import { CapturePresenter } from '../presenters/CapturePresenter';
+import { CaptureStore } from './CaptureStore';
 import { LibraryStore } from './LibraryStore';
 // #endregion
 
@@ -38,7 +38,7 @@ export class PlaybackStore {
   private readonly _speech = inject(TextToSpeechService);
   private readonly _router = inject(Router);
   private readonly _library = inject(LibraryStore);
-  private readonly _capture = inject(CapturePresenter);
+  private readonly _capture = inject(CaptureStore);
   private readonly _speechSession = signal<{ readonly id: string; readonly title: string } | null>(
     null,
   );

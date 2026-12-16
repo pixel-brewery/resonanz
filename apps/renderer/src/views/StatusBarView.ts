@@ -1,6 +1,6 @@
 // #region Imports
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ButtonComponent } from '@pixel-brewery/mosaik-elements-angular/components/button';
 import { ProgressRingComponent } from '@pixel-brewery/mosaik-elements-angular/components/progress-ring';
 import { MiniPlayerComponent } from '../components/mini-player/MiniPlayerComponent';
@@ -8,11 +8,8 @@ import { ProcessingStatusComponent } from '../components/processing-status/Proce
 import { NotificationBellComponent } from '../components/notification-bell/NotificationBellComponent';
 import { DurationPipe } from '../pipes/DurationPipe';
 import { TranslatePipe } from '../pipes/TranslatePipe';
-import { ShellPresenter } from '../presenters/ShellPresenter';
-import { NotificationHistory } from '../services/NotificationHistory';
-import { PlaybackStore } from '../services/PlaybackStore';
-import { TranslateFacade } from '../services/TranslateFacade';
-import { UpdateStore } from '../services/UpdateStore';
+import { StatusBarViewPresenter } from '../presenters/StatusBarViewPresenter';
+import { CommandDirective, View, provideViewPresenter } from '@pixel-brewery/presenter-angular';
 // #endregion
 
 /**
@@ -25,7 +22,9 @@ import { UpdateStore } from '../services/UpdateStore';
 @Component({
   selector: 'resonanz-status-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideViewPresenter(StatusBarViewPresenter)],
   imports: [
+    CommandDirective,
     ButtonComponent,
     ProgressRingComponent,
     MiniPlayerComponent,
@@ -38,17 +37,4 @@ import { UpdateStore } from '../services/UpdateStore';
   templateUrl: './StatusBarView.html',
   styleUrl: './StatusBarView.scss',
 })
-export class StatusBarView {
-  protected readonly intl = inject(TranslateFacade);
-  protected readonly shell = inject(ShellPresenter);
-  protected readonly playback = inject(PlaybackStore);
-  protected readonly updates = inject(UpdateStore);
-  protected readonly notifications = inject(NotificationHistory);
-
-  public constructor() {
-    // Update notices are worded in the interface language, which the loaded settings select.
-    effect(() => {
-      if (!this.shell.library.loading()) untracked(() => void this.updates.initialize());
-    });
-  }
-}
+export class StatusBarView extends View<StatusBarViewPresenter> {}

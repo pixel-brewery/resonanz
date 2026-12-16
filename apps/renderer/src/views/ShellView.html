@@ -1,10 +1,10 @@
-<div class="app-shell" [class.focus-mode]="presenter.focusMode()">
+<div class="app-shell" [class.focus-mode]="presenter.shell.focusMode()">
   <mosaik-split
     class="app-body"
     test-id="workspace-split"
     resonanzSplitLayout="workspace-navigation"
     splitInitialPosition="236px"
-    [splitLayoutActive]="!presenter.focusMode()"
+    [splitLayoutActive]="!presenter.shell.focusMode()"
     [intl]="{
       resizeLabel: ('loc.resonanz.layout.resizeNavigation' | translate),
       resizePanelLabel: ('loc.resonanz.layout.resizeNavigation' | translate),
@@ -17,7 +17,11 @@
     <aside slot="start" class="sidebar" [attr.aria-label]="'loc.resonanz.nav.main' | translate">
       <div class="window-drag-region" part="window-drag-region" aria-hidden="true"></div>
       <a class="brand" routerLink="/"><resonanz-glyph [tile]="true" /><span>Resonanz</span></a>
-      <button class="new-session" test-id="new-recording" (click)="presenter.openCapture()">
+      <button
+        class="new-session"
+        test-id="new-recording"
+        [presenterCommand]="{ click: presenter.openCaptureCommand }"
+      >
         <span></span>{{ 'loc.resonanz.capture.newSession' | translate }}
       </button>
       <nav class="primary-nav" [attr.aria-label]="'loc.resonanz.nav.sections' | translate">
@@ -92,7 +96,7 @@
               size="small"
               appearance="plain"
               [attr.aria-label]="'loc.resonanz.nav.addCollection' | translate"
-              (click)="presenter.creatingCollection.set(!presenter.creatingCollection())"
+              [presenterCommand]="{ click: presenter.toggleCollectionEditorCommand }"
             />
           </div>
           @if (presenter.creatingCollection()) {
@@ -101,17 +105,17 @@
                 test-id="collection-name"
                 [label]="'loc.resonanz.nav.collectionName' | translate"
                 [formField]="presenter.collectionForm.name"
-                (keydown.enter)="presenter.createCollection()"
+                (keydown.enter)="presenter.createCollectionCommand.execute()"
               /><mosaik-button
                 test-id="save-collection"
                 [label]="'loc.resonanz.nav.create' | translate"
                 appearance="soft"
                 [disabled]="presenter.collectionForm().invalid() || presenter.savingCollection()"
-                (click)="presenter.createCollection()"
+                [presenterCommand]="{ click: presenter.createCollectionCommand }"
               />
             </div>
           }
-          @for (collection of presenter.library.collections(); track collection.id) {
+          @for (collection of presenter.shell.library.collections(); track collection.id) {
             <mosaik-button
               routerLink="/"
               [queryParams]="{ collection: collection.id }"
@@ -127,7 +131,7 @@
       </div>
       <div class="assistant-card">
         <span class="caption">{{
-          presenter.library.capabilities()?.platform === 'darwin'
+          presenter.shell.library.capabilities()?.platform === 'darwin'
             ? ('loc.resonanz.nav.assistantsOnMac' | translate)
             : ('loc.resonanz.nav.assistantsOnComputer' | translate)
         }}</span>
@@ -137,15 +141,15 @@
               [icon]="provider === 'claude' ? 'claude' : 'openai'"
               size="small"
             /><span>{{ provider === 'claude' ? 'Claude Code' : 'Codex' }}</span>
-            @if (presenter.assistantStatus()?.provider === provider) {
-              @if (presenter.assistantStatus()?.authenticated) {
+            @if (presenter.shell.assistantStatus()?.provider === provider) {
+              @if (presenter.shell.assistantStatus()?.authenticated) {
                 <span
                   class="status-dot success"
                   [attr.aria-label]="'loc.resonanz.auth.signedIn' | translate"
                 ></span>
               } @else {
                 <span class="caption">{{
-                  presenter.assistantStatus()?.installed
+                  presenter.shell.assistantStatus()?.installed
                     ? ('loc.resonanz.nav.signedOut' | translate)
                     : ('loc.resonanz.nav.notInstalled' | translate)
                 }}</span>
@@ -158,7 +162,7 @@
       </div>
     </aside>
     <div slot="end" class="workspace">
-      @if (!presenter.focusMode()) {
+      @if (!presenter.shell.focusMode()) {
         <!-- The unified toolbar is the window's title bar (Symphony's window chrome): back and
              forward, the screen's title and subtitle and the screen's contextual actions. Every
              part that is not a control drags the window. -->
@@ -169,30 +173,30 @@
               icon="chevronLeft"
               iconSize="small"
               appearance="plain"
-              [disabled]="!history.canGoBack()"
               [attr.aria-label]="'loc.resonanz.nav.back' | translate"
               [attr.title]="'loc.resonanz.nav.back' | translate"
-              (click)="history.back()"
+              [presenterCommand]="{ click: presenter.backCommand }"
             /><mosaik-button
               test-id="navigate-forward"
               icon="chevronRight"
               iconSize="small"
               appearance="plain"
-              [disabled]="!history.canGoForward()"
               [attr.aria-label]="'loc.resonanz.nav.forward' | translate"
               [attr.title]="'loc.resonanz.nav.forward' | translate"
-              (click)="history.forward()"
+              [presenterCommand]="{ click: presenter.forwardCommand }"
             />
           </div>
           <div class="window-title" test-id="window-title">
-            <h1 [attr.test-id]="toolbar.titleTestId()">
-              {{ toolbar.title() || ('loc.resonanz.nav.sessions' | translate) }}
+            <h1 [attr.test-id]="presenter.toolbar.titleTestId()">
+              {{ presenter.toolbar.title() || ('loc.resonanz.nav.sessions' | translate) }}
             </h1>
-            @if (toolbar.subtitle()) {
-              <span class="caption" test-id="window-subtitle">{{ toolbar.subtitle() }}</span>
+            @if (presenter.toolbar.subtitle()) {
+              <span class="caption" test-id="window-subtitle">{{
+                presenter.toolbar.subtitle()
+              }}</span>
             }
           </div>
-          @if (toolbar.actions(); as actions) {
+          @if (presenter.toolbar.actions(); as actions) {
             <div class="window-toolbar-actions" test-id="window-toolbar-actions">
               <ng-container [ngTemplateOutlet]="actions" />
             </div>
@@ -202,7 +206,7 @@
       <main class="workspace-outlet" [attr.aria-label]="'loc.resonanz.nav.workspace' | translate">
         <router-outlet />
       </main>
-      @if (presenter.capture.silenceReminder() && !presenter.capturePanelOpen()) {
+      @if (presenter.capture.silenceReminder() && !presenter.shell.capturePanelOpen()) {
         <resonanz-silence-reminder
           class="workspace-reminder"
           [title]="'loc.resonanz.capture.silenceTitle' | translate"
@@ -210,16 +214,16 @@
           [continueLabel]="'loc.resonanz.capture.continueRecording' | translate"
           [stopLabel]="'loc.resonanz.capture.saveStop' | translate"
           [busy]="presenter.capture.busy()"
-          (continued)="presenter.capture.continueAfterSilence()"
-          (stopped)="presenter.capture.stop()"
+          (continued)="presenter.continueAfterSilenceCommand.execute()"
+          (stopped)="presenter.stopCaptureCommand.execute()"
         />
       }
     </div>
   </mosaik-split>
-  @if (presenter.statusBarVisible()) {
+  @if (presenter.shell.statusBarVisible()) {
     <resonanz-status-bar />
   }
 </div>
-@if (presenter.capturePanelOpen()) {
-  <resonanz-capture-panel (closed)="presenter.closeCapture()" />
+@if (presenter.shell.capturePanelOpen()) {
+  <resonanz-capture-panel />
 }

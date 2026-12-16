@@ -36,7 +36,7 @@ Its renderer has a passive bootstrap with no LibraryStore, account or media owne
 The workspace coalesces a bounded time/level/state projection at 100 ms. Main trusts
 the exact passive window and main frame and allowlists only `mini.get`, `mini.action`
 and `mini.resize`; the passive preload independently enforces the same restriction.
-Actions identify the session shown, and both Main and CapturePresenter reject stale
+Actions identify the session shown, and both Main and CaptureStore reject stale
 session commands. Fixed expanded/collapsed/feedback modes determine native dimensions.
 Renderer loss and shutdown invalidate its controls. Failure of this passive surface
 does not restart capture or repeatedly spawn another window.

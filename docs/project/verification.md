@@ -1,9 +1,26 @@
 # Verification and evidence
 
-Updated 2026-11-26. Resonanz uses native Codex/Claude account sign-in, system speech
+Updated 2026-12-16. Resonanz uses native Codex/Claude account sign-in, system speech
 and the provenance-verified upstream audio core. An additional API key or cloud speech provider
 is outside the product. Evidence below separates earlier real integration checks,
 controlled redesign checks and requirements that remain unverified.
+
+## Presenter MVP migration on 2026-12-16
+
+The renderer moved from `@pixel-brewery/ngpel-mvp` to `@pixel-brewery/presenter-angular`
+0.1.2. Views are empty `View` subclasses; state and commands live in view presenters.
+The session-deletion and library-clear confirmations open through Mosaik's
+`DialogService` as their own views and presenters.
+
+`yarn verify:code` passed, including 530 behavior tests in 61 files. The built-app
+E2E suite passed all 15 groups, with Mosaik's dialog enter animation waiting for the
+element's first render. Without that Mosaik correction, the dialogs still worked but
+the suite's renderer-error check reported the dialog's missing `root` part. The
+diagnostic screenshots show both confirmations with their header, scrolling content
+and fixed actions.
+
+The run used an isolated profile and synthetic media. It does not establish physical
+microphone, personal assistant sign-in, packaging or Windows behavior.
 
 ## Published dependency migration on 2026-11-26
 

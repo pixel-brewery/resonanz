@@ -1,5 +1,5 @@
 import type { ISession } from '@resonanz/contracts';
-import type { IDeleteSessionDetails } from '../components/delete-dialog/IDeleteSessionDetails';
+import type { IDeleteSessionDetails } from './dialogs/IDeleteSessionDetails';
 
 /** Projects only stored content and observed completion state for the deletion review. */
 export function sessionDeletionDetails(session: ISession | null): IDeleteSessionDetails | null {

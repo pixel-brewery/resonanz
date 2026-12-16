@@ -38,13 +38,13 @@ The modal focus directive handles Mosaik shadow-root controls without creating a
 capture owner.
 
 `AssistantLoginView` is a shared feature view under `apps/renderer/src/views`.
-Settings and onboarding each provide their existing SettingsPresenter; the shared
-view renders that owner's correlated native challenge and emits its existing
-commands. It does not start an additional account, provider or capture owner.
+Settings and onboarding each provide their SettingsViewPresenter (onboarding through
+its subclass); the shared view's own presenter reaches that owner as `page`, renders its
+correlated native challenge and runs its existing commands. It does not start an additional account, provider or capture owner.
 
 ## Product composition and limits
 
-Ring, Analysis and Questions share one SessionPresenter. Selecting evidence can seek
+Ring, Analysis and Questions share one SessionViewPresenter. Selecting evidence can seek
 original audio and highlight/scroll the transcript. Weekly threads connect validated
 topics from per-session assistant analyses using stable language-independent keys.
 Only original stored evidence can create a point; repeated references are deduplicated

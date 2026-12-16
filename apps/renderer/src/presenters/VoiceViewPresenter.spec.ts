@@ -16,11 +16,14 @@ import { translate, translateMessage, type TranslationKey } from '@resonanz/intl
 import { AudioCaptureLease } from '../audio/AudioCaptureLease';
 import { DesktopApi } from '../services/DesktopApi';
 import { TranslateFacade } from '../services/TranslateFacade';
-import { CapturePresenter } from './CapturePresenter';
-import { SessionPresenter } from './SessionPresenter';
-import { VoicePresenter } from './VoicePresenter';
+import { CaptureStore } from '../services/CaptureStore';
+import { SessionViewPresenter } from './SessionViewPresenter';
+import { VoiceViewPresenter } from './VoiceViewPresenter';
 
 vi.mock('../services/TranslateFacade', () => ({ TranslateFacade: class TranslateFacade {} }));
+vi.mock('../services/SessionDeletionDialog', () => ({
+  SessionDeletionDialog: class SessionDeletionDialog {},
+}));
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 const EVIDENCE: ITranscriptEvidence = {
@@ -130,11 +133,11 @@ function scope() {
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
-      VoicePresenter,
+      VoiceViewPresenter,
       AudioCaptureLease,
       { provide: DesktopApi, useValue: api },
-      { provide: SessionPresenter, useValue: session },
-      { provide: CapturePresenter, useValue: capture },
+      { provide: SessionViewPresenter, useValue: session },
+      { provide: CaptureStore, useValue: capture },
       {
         provide: TranslateFacade,
         useValue: {
@@ -147,7 +150,7 @@ function scope() {
       },
     ],
   });
-  const presenter = TestBed.inject(VoicePresenter);
+  const presenter = TestBed.inject(VoiceViewPresenter);
   const lease = TestBed.inject(AudioCaptureLease);
   TestBed.tick();
   function answer(runId: string, gap = false): IQuestionMessage {
@@ -216,7 +219,7 @@ async function settle(): Promise<void> {
   for (let count = 0; count < 8; count++) await Promise.resolve();
 }
 
-describe('VoicePresenter', () => {
+describe('VoiceViewPresenter', () => {
   it('accepts only its native operation and keeps the microphone lease until native stop acknowledges', async () => {
     const test = scope();
     await test.presenter.microphone();

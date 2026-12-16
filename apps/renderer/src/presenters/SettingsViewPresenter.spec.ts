@@ -13,10 +13,14 @@ import {
   type ISessionSummary,
   type ResponsePayload,
 } from '@resonanz/contracts';
+import { CaptureStore } from '../services/CaptureStore';
 import { DesktopApi } from '../services/DesktopApi';
 import { LibraryStore } from '../services/LibraryStore';
-import { CapturePresenter } from './CapturePresenter';
-import { SettingsPresenter } from './SettingsPresenter';
+import { ConfirmationDialog } from '../services/ConfirmationDialog';
+import { TranslateFacade } from '../services/TranslateFacade';
+import { UpdateStore } from '../services/UpdateStore';
+import type { IConfirmationDialogData } from './dialogs/IConfirmationDialogData';
+import { SettingsViewPresenter } from './SettingsViewPresenter';
 // #endregion
 
 type LoginEvent = Extract<AppEvent, { type: 'assistant.login' }>['event'];
@@ -76,18 +80,31 @@ function settingsScope() {
     }),
     report: vi.fn(),
   };
+  const dialog = { bind: vi.fn() };
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
-      SettingsPresenter,
+      SettingsViewPresenter,
       { provide: DesktopApi, useValue: api },
       { provide: LibraryStore, useValue: library },
-      { provide: CapturePresenter, useValue: { active: signal(false) } },
+      { provide: CaptureStore, useValue: { active: signal(false) } },
+      { provide: ConfirmationDialog, useValue: dialog },
+      {
+        provide: TranslateFacade,
+        useValue: {
+          locale: signal('en-US'),
+          t: (key: string, ...parameters: readonly (string | number)[]) =>
+            [key, ...parameters].join(' '),
+          message: (value: string) => value,
+          languageName: (locale: string) => locale,
+        },
+      },
+      { provide: UpdateStore, useValue: { state: signal(undefined), busy: signal(false) } },
     ],
   });
-  const presenter = TestBed.inject(SettingsPresenter);
+  const presenter = TestBed.inject(SettingsViewPresenter);
   TestBed.tick();
-  return { presenter, api, library, settings, events, capabilities };
+  return { presenter, api, library, settings, events, capabilities, dialog };
 }
 
 function waiting(operationId: string, interactionId = 'challenge'): LoginEvent {
@@ -110,7 +127,7 @@ function publish(events: Subject<AppEvent>, event: LoginEvent): void {
   events.next({ type: 'assistant.login', event });
 }
 
-describe('SettingsPresenter', () => {
+describe('SettingsViewPresenter', () => {
   it('persists the enabled capture, pause, rate and retention preferences through their typed fields', async () => {
     const { presenter, library, api, settings } = settingsScope();
     presenter.form.silenceReminder().value.set(true);
@@ -137,7 +154,7 @@ describe('SettingsPresenter', () => {
   it('preserves a stored intermediate speech rate when the visual slider initializes at its nearest step', async () => {
     const { presenter, settings } = settingsScope();
     settings.update((value) => ({ ...value, speechRate: 0.8 }));
-    await presenter.initialize();
+    await presenter.load();
     presenter.setSpeechRateIndex(presenter.speechRateIndex());
     presenter.form.userName().value.set('Example');
 
@@ -180,10 +197,40 @@ describe('SettingsPresenter', () => {
     expect(library.saveSettings).not.toHaveBeenCalled();
   });
 
+  it('binds the library deletion confirmation to its request, progress and decisions', async () => {
+    // Arrange
+    const { presenter, dialog, api } = settingsScope();
+    const [open, data] = dialog.bind.mock.calls[0]! as [() => boolean, IConfirmationDialogData];
+
+    // Act
+    presenter.requestClearLibraryCommand.execute();
+
+    // Assert
+    expect(open()).toBe(true);
+    expect(data).toMatchObject({
+      title: 'loc.resonanz.settings.clearTitle',
+      description: 'loc.resonanz.settings.clearDescription',
+      warning: 'loc.resonanz.settings.clearWarning',
+      confirmLabel: 'loc.resonanz.settings.clearConfirm',
+      confirmTestId: 'confirm-clear-library',
+    });
+    expect(data.details()).toEqual([
+      'loc.resonanz.settings.clearSessions 0',
+      'loc.resonanz.settings.clearContents',
+    ]);
+    expect(data.blockedReason()).toBe('');
+    data.cancel();
+    expect(open()).toBe(false);
+    presenter.requestClearLibraryCommand.execute();
+    data.confirm();
+    await vi.waitFor(() => expect(open()).toBe(false));
+    expect(api.request).toHaveBeenCalledExactlyOnceWith('sessions.clear', { confirm: true });
+  });
+
   it('rechecks capture ownership after confirmation before deleting or changing capture preferences', async () => {
     const { presenter, api, library } = settingsScope();
     presenter.requestClearLibrary();
-    (TestBed.inject(CapturePresenter).active as ReturnType<typeof signal<boolean>>).set(true);
+    (TestBed.inject(CaptureStore).active as ReturnType<typeof signal<boolean>>).set(true);
     presenter.setSpeechRateIndex(4);
 
     await presenter.clearLibrary();
@@ -213,7 +260,7 @@ describe('SettingsPresenter', () => {
   });
   it('saves only interface language while capture is active without changing speech or assistant settings', async () => {
     const { presenter, library, settings, api } = settingsScope();
-    const capture = TestBed.inject(CapturePresenter);
+    const capture = TestBed.inject(CaptureStore);
     (capture.active as ReturnType<typeof signal<boolean>>).set(true);
     presenter.enableAutosave();
     presenter.form.uiLanguage().value.set('de');
@@ -507,7 +554,7 @@ describe('SettingsPresenter', () => {
     );
 
     // Act
-    await presenter.initialize();
+    await presenter.load();
 
     // Assert
     expect(presenter.status()?.authenticated).toBe(true);

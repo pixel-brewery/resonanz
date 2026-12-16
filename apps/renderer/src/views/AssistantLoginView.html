@@ -1,4 +1,4 @@
-@if (presenter.login(); as login) {
+@if (presenter.page.login(); as login) {
   <mosaik-card appearance="soft" test-id="assistant-login">
     <div slot="content" class="login-content" role="status">
       @switch (login.state) {
@@ -43,11 +43,11 @@
             test-id="open-login"
             [label]="'loc.resonanz.auth.browser' | translate"
             appearance="solid"
-            (click)="presenter.openLogin()"
+            [presenterCommand]="{ click: presenter.openLoginCommand }"
           />
         }
         @for (field of interaction.fields; track field.id) {
-          @if (presenter.loginForm[field.id]; as loginField) {
+          @if (presenter.page.loginForm[field.id]; as loginField) {
             @if (field.secret) {
               <mosaik-passwordbox
                 [label]="field.label"
@@ -62,7 +62,7 @@
         @if (interaction.fields?.length) {
           <mosaik-button
             [label]="'loc.resonanz.common.continue' | translate"
-            (click)="presenter.respondLogin()"
+            [presenterCommand]="{ click: presenter.respondLoginCommand }"
           />
         }
       }
@@ -70,7 +70,7 @@
         <mosaik-button
           [label]="'loc.resonanz.auth.cancel' | translate"
           appearance="plain"
-          (click)="presenter.cancelLogin()"
+          [presenterCommand]="{ click: presenter.cancelLoginCommand }"
         />
       }
     </div>

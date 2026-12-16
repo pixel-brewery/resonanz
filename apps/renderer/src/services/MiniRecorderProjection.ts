@@ -1,14 +1,14 @@
 import { DestroyRef, Injectable, effect, inject } from '@angular/core';
 import { type IMiniRecorderSnapshot } from '@resonanz/contracts';
 import { uiLanguage } from '@resonanz/intl';
-import { CapturePresenter } from '../presenters/CapturePresenter';
+import { CaptureStore } from './CaptureStore';
 import { DesktopApi } from './DesktopApi';
 import { LibraryStore } from './LibraryStore';
 
 /** Sends a bounded, coalesced projection of the existing capture owner to Main. */
 @Injectable({ providedIn: 'root' })
 export class MiniRecorderProjection {
-  private readonly _capture = inject(CapturePresenter);
+  private readonly _capture = inject(CaptureStore);
   private readonly _library = inject(LibraryStore);
   private readonly _api = inject(DesktopApi);
   private _timer: ReturnType<typeof setTimeout> | undefined;

@@ -11,6 +11,7 @@ import {
   provideIconSet,
 } from '@pixel-brewery/mosaik-elements-angular/cdk/icon';
 import {
+  provideDialogs,
   provideToasts,
   withToastStackBehavior,
 } from '@pixel-brewery/mosaik-elements-angular/cdk/overlays';
@@ -49,6 +50,7 @@ export const shellConfig: ApplicationConfig = {
     provideIconSet('reicon', ReiconAliases),
     provideDefaultIconSet('reicon'),
     provideIcons(icons),
+    provideDialogs(),
     provideToasts(withToastStackBehavior({})),
     { provide: NOTIFICATION_TOASTS, useClass: MosaikNotificationToasts },
     ...provideAudioServices(),

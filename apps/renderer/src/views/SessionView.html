@@ -1,5 +1,5 @@
 <div class="session" test-id="session-view">
-  @if (presenter.loading()) {
+  @if (presenter.sessionLoading()) {
     <div class="empty-state" role="status">{{ 'loc.resonanz.session.loading' | translate }}</div>
   } @else if (presenter.session(); as session) {
     <ng-template
@@ -7,11 +7,11 @@
       toolbarTitleTestId="session-title"
       [toolbarTitle]="session.title"
       [toolbarSubtitle]="
-        (session.createdAt | date: 'EEEE, dd. MMMM, HH:mm' : undefined : intl.locale()) +
+        (session.createdAt | localeDate: 'EEEE, dd. MMMM, HH:mm') +
         ' · ' +
         (session.durationMs | duration) +
         (presenter.chapters().length
-          ? ' · ' + intl.t('loc.resonanz.session.chapterCount', presenter.chapters().length)
+          ? ' · ' + ('loc.resonanz.session.chapterCount' | translate: presenter.chapters().length)
           : '') +
         ' · ' +
         (session.kind === 'conversation'
@@ -20,9 +20,9 @@
       "
     >
       <resonanz-segmented-tabs
-        [tabs]="tabs"
+        [tabs]="presenter.tabs"
         [value]="presenter.tab()"
-        (valueChange)="presenter.selectTab($event)"
+        (valueChange)="presenter.selectTabCommand.execute($event)"
       /><mosaik-button
         [routerLink]="['/voice', session.id]"
         [label]="'loc.resonanz.nav.voice' | translate"
@@ -32,9 +32,8 @@
       />
       <details class="session-menu">
         <summary [attr.aria-label]="'loc.resonanz.session.more' | translate">···</summary>
-        <div part="window-no-drag" (click)="closeMenu($event)">
+        <div part="window-no-drag" resonanzDetailsClose>
           <mosaik-toggle-button
-            #favorite
             class="favorite-toggle"
             [class.is-favorite]="session.starred"
             test-id="toggle-favorite"
@@ -48,13 +47,16 @@
             [attr.inert]="presenter.mutating() ? '' : null"
             appearance="plain"
             variant="neutral"
-            (click)="toggleFavorite(favorite)"
+            [resonanzToggleSync]="session.starred"
+            [toggleSyncPending]="presenter.mutating()"
+            [presenterCommand]="{ click: presenter.toggleFavoriteCommand }"
+            [presenterCommandPreventDefault]="false"
           /><mosaik-button
             test-id="edit-session"
             [label]="'loc.resonanz.session.organize' | translate"
             icon="edit"
             appearance="plain"
-            (click)="presenter.beginMetadataEdit()"
+            [presenterCommand]="{ click: presenter.beginMetadataEditCommand }"
           />
           @if (session.analysis || session.summary) {
             <mosaik-button
@@ -68,7 +70,7 @@
                 presenter.editingTranscript() ||
                 presenter.capturing()
               "
-              (click)="presenter.analyze()"
+              [presenterCommand]="{ click: presenter.analyzeCommand }"
             />
           }
           <mosaik-button
@@ -76,18 +78,21 @@
             [label]="'loc.resonanz.session.exportNotes' | translate"
             icon="download"
             appearance="plain"
-            (click)="presenter.export('markdown')"
+            [presenterCommand]="{ click: presenter.exportCommand }"
+            [presenterCommandParameter]="'markdown'"
           /><mosaik-button
             test-id="export-audio"
             [label]="'loc.resonanz.session.exportAudio' | translate"
             appearance="plain"
             [disabled]="presenter.capturing()"
-            (click)="presenter.export('audio')"
+            [presenterCommand]="{ click: presenter.exportCommand }"
+            [presenterCommandParameter]="'audio'"
           /><mosaik-button
             test-id="export-json"
             [label]="'loc.resonanz.session.exportData' | translate"
             appearance="plain"
-            (click)="presenter.export('json')"
+            [presenterCommand]="{ click: presenter.exportCommand }"
+            [presenterCommandParameter]="'json'"
           /><mosaik-button
             test-id="delete-session"
             [label]="'loc.resonanz.session.delete' | translate"
@@ -95,7 +100,7 @@
             appearance="plain"
             variant="danger"
             [disabled]="presenter.capturing()"
-            (click)="presenter.confirmDeletion.set(true)"
+            [presenterCommand]="{ click: presenter.requestDeletionCommand }"
           />
         </div>
       </details>
@@ -105,7 +110,7 @@
         <resonanz-processing-status
           test-id="processing-status"
           [activity]="activity"
-          (opened)="presenter.selectTab('processing')"
+          (opened)="presenter.selectTabCommand.execute('processing')"
         />
       }
     }
@@ -133,11 +138,11 @@
             test-id="save-session-metadata"
             [label]="'loc.resonanz.common.save' | translate"
             [disabled]="presenter.metadataForm().invalid() || presenter.mutating()"
-            (click)="presenter.saveMetadata()"
+            [presenterCommand]="{ click: presenter.saveMetadataCommand }"
           /><mosaik-button
             [label]="'loc.resonanz.common.cancel' | translate"
             appearance="plain"
-            (click)="presenter.editingMetadata.set(false)"
+            [presenterCommand]="{ click: presenter.cancelMetadataEditCommand }"
           />
         </div>
       </div>
@@ -151,25 +156,13 @@
     } @else {
       <resonanz-session-questions />
     }
-    @if (presenter.confirmDeletion()) {
-      <resonanz-delete-dialog
-        [title]="session.title"
-        [durationMs]="session.durationMs"
-        [audioBytes]="session.audioBytes"
-        [audioAvailable]="session.audioAvailable"
-        [details]="presenter.deletionDetails()"
-        [busy]="presenter.mutating()"
-        (confirmed)="presenter.delete()"
-        (cancelled)="presenter.confirmDeletion.set(false)"
-      />
-    }
   } @else {
     <div class="empty-state">
       <h2>{{ 'loc.resonanz.error.sessionLoad' | translate }}</h2>
       <mosaik-button
         [label]="'loc.resonanz.common.retry' | translate"
         icon="refresh"
-        (click)="presenter.refresh()"
+        [presenterCommand]="{ click: presenter.refreshCommand }"
       />
     </div>
   }

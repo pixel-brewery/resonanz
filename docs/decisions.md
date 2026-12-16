@@ -6,7 +6,7 @@ Updated 2026-11-01. Current code and verified behavior take precedence over olde
 | ------------------ | ------------------------------------------------------------------------------------------------ |
 | Product            | Resonanz: explicit recording, transcript-based analysis/questions and native spoken conversation |
 | Desktop            | Electron with a tray/menu-bar lifecycle on macOS and Windows                                     |
-| Frontend           | Standalone Angular, OnPush, Signals, presenters and public Mosaik/Soho APIs                      |
+| Frontend           | Standalone Angular, OnPush, Signals, shared presenter-angular MVP and public Mosaik/Soho APIs    |
 | Design             | Supplied Resonanz handoff; reusable ring, waveform, landscape, marker and evidence components    |
 | Interface language | English default; English/German Mosaik translation tables; saved choice without restart          |
 | Documentation      | English throughout the repository; localized catalogs and user content retain their language     |
