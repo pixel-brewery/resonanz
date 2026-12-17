@@ -9402,12 +9402,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"marked@npm:18.3.0":
-  version: 18.3.0
-  resolution: "marked@npm:18.3.0"
+"marked@npm:18.4.1":
+  version: 18.4.1
+  resolution: "marked@npm:18.4.1"
   bin:
     marked: bin/marked.js
-  checksum: 10c0/397a926e5ae58b66e1daf0edecdf7d7408889b782d79117a51cf59f36c01870a7b8b9734ff8eb6466ea05022b3e8acc767b4ec9c9be593098ecc415e57145e24
+  checksum: 10c0/83952c7edf1c3673e314cecdada4f63953053afcc50fee1f55cddb1afabb03f73b8d4b5ae61dbbc19c40fd80023abdb78d6a22a1565fc87432356c0928d19c1a
   languageName: node
   linkType: hard
 
@@ -11465,7 +11465,7 @@ __metadata:
     jsdom: "npm:31.0.1"
     jsonc-parser: "npm:3.3.1"
     lit: "npm:3.3.3"
-    marked: "npm:18.3.0"
+    marked: "npm:18.4.1"
     nx: "npm:24.1.1"
     playwright: "npm:1.66.0"
     prettier: "npm:3.10.1"
