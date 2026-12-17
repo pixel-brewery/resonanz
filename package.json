@@ -161,7 +161,7 @@
     "jsonc-parser": "3.3.1",
     "nx": "24.1.1",
     "playwright": "1.66.0",
-    "prettier": "3.10.1",
+    "prettier": "3.10.3",
     "sass": "1.109.0",
     "sharp": "0.35.6",
     "tailwindcss": "4.3.5",
