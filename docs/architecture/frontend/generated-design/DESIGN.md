@@ -462,7 +462,7 @@ to compare the generated regions and validate their schema.
 
 | Layer | Count | Source |
 |---|---|---|
-| Global tokens (compiled) | 510 | `@pixel-brewery/mosaik-themes@0.1.260` |
+| Global tokens (compiled) | 510 | `@pixel-brewery/mosaik-themes@0.1.261` |
 | Runtime custom properties (light) | 660 | base theme plus the overrides of this product |
 | Components with a token file | 438 | `design/soho/model.json` |
 | Component tokens (mixins expanded) | 13210 | `design/soho/model.json` |
