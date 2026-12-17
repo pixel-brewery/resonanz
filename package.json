@@ -157,7 +157,7 @@
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "fake-indexeddb": "6.2.9",
-    "jsdom": "31.0.1",
+    "jsdom": "31.3.0",
     "jsonc-parser": "3.3.1",
     "nx": "24.1.1",
     "playwright": "1.66.0",
