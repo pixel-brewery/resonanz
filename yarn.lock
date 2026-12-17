@@ -4712,25 +4712,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/wortlaut-core@npm:0.2.9":
-  version: 0.2.9
-  resolution: "@pixel-brewery/wortlaut-core@npm:0.2.9::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-core%2F0.2.9%2F71d483d6b67d7151a7c840912884289539879349"
-  dependencies:
-    "@pixel-brewery/utilities": "npm:0.1.187"
-    cheerio: "npm:1.2.0"
-    diff: "npm:9.0.0"
-    dir-glob: "npm:3.0.1"
-    es-toolkit: "npm:1.52.0"
-    fast-glob: "npm:3.3.3"
-    fs-extra: "npm:11.4.1"
-    jsonc-parser: "npm:3.3.1"
-    ts-morph: "npm:28.0.0"
-    tslib: "npm:2.8.1"
-    xml2js: "npm:0.6.2"
-  checksum: 10c0/1f9239ccc13948a3ade7ee6f523419ec31475793b2fa060627de0513c1af93422524bb79444303ed212049dc87dc0627b16bfbb0b557a4725f97e80c1159b5dc
-  languageName: node
-  linkType: hard
-
 "@pixel-brewery/wortlaut-engine@npm:0.2.10":
   version: 0.2.10
   resolution: "@pixel-brewery/wortlaut-engine@npm:0.2.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-engine%2F0.2.10%2F22436ac87c4b80d1eb03c05bb0ca36f525af3133"
@@ -4750,17 +4731,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/wortlaut-eslint-rules@npm:0.2.9":
-  version: 0.2.9
-  resolution: "@pixel-brewery/wortlaut-eslint-rules@npm:0.2.9::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-eslint-rules%2F0.2.9%2Fa2a753743b95ea6192b82746c0814c8a048ec679"
+"@pixel-brewery/wortlaut-eslint-rules@npm:0.2.10":
+  version: 0.2.10
+  resolution: "@pixel-brewery/wortlaut-eslint-rules@npm:0.2.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fwortlaut-eslint-rules%2F0.2.10%2F8be8b6fe962676ace8bb1045bea658984332ddda"
   dependencies:
     "@pixel-brewery/utilities": "npm:0.1.187"
-    "@pixel-brewery/wortlaut-core": "npm:0.2.9"
+    "@pixel-brewery/wortlaut-core": "npm:0.2.10"
     tslib: "npm:2.8.1"
   peerDependencies:
     eslint: ">=9.0.0"
     typescript-eslint: ">=8.0.0"
-  checksum: 10c0/11f39ab246459bd264420dabd8f79defa1eaa0f936ba58b71aea224635b674f19bf52ef986da591fa97dace660a2947f943a825e0fbf1dd8be8c1669aaa3dafe
+  checksum: 10c0/307406e2464be89fba4217507dbe7ca07497b0b7dc1e4e8abfcacad81b862a67194cbfac1314d352105193ee051a7eede6c27e3413e286de90331586014d402f
   languageName: node
   linkType: hard
 
@@ -11444,7 +11425,7 @@ __metadata:
     "@pixel-brewery/synapse-provider-codex": "npm:0.0.3"
     "@pixel-brewery/synapse-provider-opencode": "npm:0.0.3"
     "@pixel-brewery/synapse-runtime": "npm:0.0.3"
-    "@pixel-brewery/wortlaut-eslint-rules": "npm:0.2.9"
+    "@pixel-brewery/wortlaut-eslint-rules": "npm:0.2.10"
     "@pixel-brewery/wortlaut-nx-tasks": "npm:0.2.10"
     "@resonanz/assistant": "workspace:*"
     "@resonanz/audio": "workspace:*"
