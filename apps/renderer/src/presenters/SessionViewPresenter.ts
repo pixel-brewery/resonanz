@@ -1,15 +1,17 @@
+// #region Imports
 import type { ITranscriptEntry } from '../components/transcript-panel/TranscriptPanelComponent';
 import type { IPipelineItem } from '../components/pipeline-steps/PipelineStepsComponent';
+import type { ISegmentedTab } from '../components/segmented-tabs/SegmentedTabsComponent';
 import { TranslateFacade } from '../services/TranslateFacade';
 import { transcriptEntriesWithPauses } from './transcriptEntriesWithPauses';
 import { sessionDeletionDetails } from './sessionDeletionDetails';
 import { sessionProcessingActivity } from './sessionProcessing';
 import { DurationPipe } from '../pipes/DurationPipe';
-// #region Imports
-import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { form, maxLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ViewPresenter, command } from '@pixel-brewery/presenter-angular';
 import { AudioPlayer, TextToSpeechService } from '@resonanz/audio';
 import type {
   AppEvent,
@@ -22,10 +24,11 @@ import type {
 import { DesktopApi } from '../services/DesktopApi';
 import { LibraryStore } from '../services/LibraryStore';
 import { NativeTranscriptionService } from '../services/NativeTranscriptionService';
-import { CapturePresenter } from './CapturePresenter';
+import { CaptureStore } from '../services/CaptureStore';
 import { WaveformService } from '../services/WaveformService';
 import { PlaybackStore } from '../services/PlaybackStore';
 import { NotificationService } from '../services/NotificationService';
+import { SessionDeletionDialog } from '../services/SessionDeletionDialog';
 import {
   allClaims,
   findEvidence,
@@ -46,9 +49,12 @@ export interface ISelectedChapterDetails {
   readonly questions: number;
 }
 
-/** Owns session editing, transcript analysis, question streams and copied audio services. */
+/**
+ * Presents one session page: editing, transcript analysis, question streams and copied audio
+ * services. The session tab views reach it by class through their own presenters' `page`.
+ */
 @Injectable()
-export class SessionPresenter {
+export class SessionViewPresenter extends ViewPresenter {
   private readonly _intl = inject(TranslateFacade);
   private readonly _api = inject(DesktopApi);
   private readonly _transcriptionService = inject(NativeTranscriptionService);
@@ -88,7 +94,8 @@ export class SessionPresenter {
       ? 'Claude Code'
       : 'Codex',
   );
-  public readonly context = signal<'transcript' | 'transcriptAndMoments'>('transcriptAndMoments');
+  private readonly _context = signal<'transcript' | 'transcriptAndMoments'>('transcriptAndMoments');
+  public readonly context = this._context.asReadonly();
   public readonly digestIndex = signal(-1);
   public readonly digestPlaying = signal(false);
   public readonly tab = computed(() => {
@@ -290,7 +297,7 @@ export class SessionPresenter {
   private readonly _savingQuestion = signal<string | null>(null);
   private readonly _savedGapKeys = signal<ReadonlySet<string>>(new Set());
   public readonly library = inject(LibraryStore);
-  public readonly capture = inject(CapturePresenter);
+  public readonly capture = inject(CaptureStore);
   public readonly player = inject(AudioPlayer);
   public readonly speech = inject(TextToSpeechService);
   private readonly _playback = inject(PlaybackStore);
@@ -308,15 +315,18 @@ export class SessionPresenter {
   );
   public readonly session = this._session.asReadonly();
   public readonly deletionDetails = computed(() => sessionDeletionDetails(this.session()));
-  public readonly loading = this._loading.asReadonly();
+  public readonly sessionLoading = this._loading.asReadonly();
   public readonly pendingRunId = this._runId.asReadonly();
   public readonly savingQuestion = this._savingQuestion.asReadonly();
   public readonly stream = signal('');
   public readonly runKind = signal<'analysis' | 'question' | null>(null);
   public readonly mutating = signal(false);
-  public readonly editingMetadata = signal(false);
-  public readonly editingTranscript = signal(false);
-  public readonly confirmDeletion = signal(false);
+  private readonly _editingMetadata = signal(false);
+  private readonly _editingTranscript = signal(false);
+  private readonly _confirmDeletion = signal(false);
+  public readonly editingMetadata = this._editingMetadata.asReadonly();
+  public readonly editingTranscript = this._editingTranscript.asReadonly();
+  public readonly confirmDeletion = this._confirmDeletion.asReadonly();
   public readonly questionForm = form(this._question, (schema) => {
     required(schema.text);
     maxLength(schema.text, 12_000);
@@ -346,8 +356,35 @@ export class SessionPresenter {
   public readonly liveHere = computed(
     () => this.capturing() && this.capture.mode() === 'conversation',
   );
+  public readonly tabs: readonly ISegmentedTab[] = [
+    { id: 'ring', label: 'loc.resonanz.session.ringTab' },
+    { id: 'analysis', label: 'loc.resonanz.session.analysis' },
+    { id: 'questions', label: 'loc.resonanz.question.questions' },
+  ];
+  public readonly selectTabCommand = command<string>((tab) => void this.selectTab(tab));
+  public readonly toggleFavoriteCommand = command<void>(() => void this.toggleStar());
+  public readonly beginMetadataEditCommand = command<void>(() => this.beginMetadataEdit());
+  public readonly saveMetadataCommand = command<void>(() => void this.saveMetadata());
+  public readonly cancelMetadataEditCommand = command<void>(() => this._editingMetadata.set(false));
+  public readonly analyzeCommand = command<void>(() => void this.analyze());
+  public readonly exportCommand = command<'json' | 'markdown' | 'audio'>(
+    (format) => void this.export(format),
+  );
+  public readonly requestDeletionCommand = command<void>(() => this._confirmDeletion.set(true));
+  public readonly refreshCommand = command<void>(() => void this.refresh());
 
   public constructor() {
+    super();
+    inject(SessionDeletionDialog).bind(
+      computed(() => this.confirmDeletion() && !!this.session()),
+      {
+        session: this.session,
+        details: this.deletionDetails,
+        busy: this.mutating,
+        confirm: () => void this.delete(),
+        cancel: () => this._confirmDeletion.set(false),
+      },
+    );
     effect(() => {
       const playing = this.playingHere();
       const position = this.player.currentTime() * 1000;
@@ -377,9 +414,9 @@ export class SessionPresenter {
         this._selectedMs.set(0);
         this._runId.set(null);
         this.stream.set('');
-        this.editingMetadata.set(false);
-        this.editingTranscript.set(false);
-        this.confirmDeletion.set(false);
+        this._editingMetadata.set(false);
+        this._editingTranscript.set(false);
+        this._confirmDeletion.set(false);
         this._savedGapKeys.set(new Set());
         this.endBoundedPlayback();
         this._loading.set(true);
@@ -387,15 +424,27 @@ export class SessionPresenter {
       });
     });
     this.library.events.pipe(takeUntilDestroyed()).subscribe((event) => this.receive(event));
-    inject(DestroyRef).onDestroy(() => {
-      this._loadVersion++;
-      this._playbackGeneration++;
-      if (this._refreshTimer) clearTimeout(this._refreshTimer);
-      // Plain playback and reading continue in the mini player; an excerpt or the digest depends
-      // on this screen's clip bounds, so it pauses there.
-      this.endBoundedPlayback();
-    });
   }
+
+  /**
+   * Abandons pending loads and timers when the page View or, where no View owns the presenter (the
+   * voice screen), its injector is destroyed.
+   */
+  public override dispose(): void {
+    this._loadVersion++;
+    this._playbackGeneration++;
+    if (this._refreshTimer) clearTimeout(this._refreshTimer);
+    // Plain playback and reading continue in the mini player; an excerpt or the digest depends
+    // on this screen's clip bounds, so it pauses there.
+    this.endBoundedPlayback();
+    super.dispose();
+  }
+
+  /** Chooses whether questions use the transcript alone or the transcript and its markers. */
+  public setContext(context: 'transcript' | 'transcriptAndMoments'): void {
+    this._context.set(context);
+  }
+
   public async selectTab(tab: string): Promise<void> {
     await this._router.navigate([], {
       relativeTo: this._route,
@@ -586,7 +635,7 @@ export class SessionPresenter {
       tags: session.tags.join(', '),
       collectionId: session.collectionId ?? '',
     });
-    this.editingMetadata.set(true);
+    this._editingMetadata.set(true);
   }
 
   /** Saves title, tags and collection as one validated native update. */
@@ -609,7 +658,7 @@ export class SessionPresenter {
         tags,
         collectionId: metadata.collectionId || null,
       });
-      this.editingMetadata.set(false);
+      this._editingMetadata.set(false);
       await this.refresh();
     });
   }
@@ -645,7 +694,12 @@ export class SessionPresenter {
             },
           ],
     });
-    this.editingTranscript.set(true);
+    this._editingTranscript.set(true);
+  }
+
+  /** Leaves the transcript editor without saving its draft. */
+  public cancelTranscriptEdit(): void {
+    this._editingTranscript.set(false);
   }
 
   /** Persists corrected text while retaining segment identity and timeline. */
@@ -657,7 +711,7 @@ export class SessionPresenter {
         sessionId: session.id,
         segments: this._transcript().segments,
       });
-      this.editingTranscript.set(false);
+      this._editingTranscript.set(false);
       await this.refresh();
     });
   }

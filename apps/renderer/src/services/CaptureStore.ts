@@ -5,19 +5,19 @@ import { form } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { LiveConversationCoordinator } from '../audio/LiveConversationCoordinator';
 import { RecordingCoordinator } from '../audio/RecordingCoordinator';
-import { DesktopApi } from '../services/DesktopApi';
-import { LibraryStore } from '../services/LibraryStore';
-import { NativeTranscriptionService } from '../services/NativeTranscriptionService';
+import { DesktopApi } from './DesktopApi';
+import { LibraryStore } from './LibraryStore';
+import { NativeTranscriptionService } from './NativeTranscriptionService';
 import type { IMiniRecorderSnapshot, ISessionMoment } from '@resonanz/contracts';
 import { merge } from 'rxjs';
 import { AudioBrowserRuntime } from '../audio/AudioBrowserRuntime';
 import type { ICapturePauseEvent } from '../audio/ICapturePauseEvent';
-import { SilenceReminderDetector } from './SilenceReminderDetector';
+import { SilenceReminderDetector } from '../presenters/SilenceReminderDetector';
 // #endregion
 
 /** Connects real media lifecycles to navigation and user-initiated application actions. */
 @Injectable({ providedIn: 'root' })
-export class CapturePresenter {
+export class CaptureStore {
   // #region Fields
   private readonly _api = inject(DesktopApi);
   private readonly _store = inject(LibraryStore);

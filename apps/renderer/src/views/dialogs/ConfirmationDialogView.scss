@@ -1,36 +1,8 @@
-:host {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.backdrop {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--mosaik-scheme-semi-transparent) 60%, transparent);
-  backdrop-filter: blur(3px);
-}
-section {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: min(560px, calc(100% - 48px));
-  max-height: calc(100% - 48px);
-  min-height: 0;
-  overflow: hidden;
-  border: 1px solid var(--mosaik-scheme-highlight);
-  border-radius: 14px;
-  background: var(--mosaik-scheme-surface);
-  box-shadow: var(--mosaik-elevation-bold);
+.dialog-header {
+  padding: 28px 28px 0;
 }
 .dialog-content {
-  min-height: 0;
-  padding: 28px 28px 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  padding: 0 28px;
   overflow-wrap: anywhere;
 }
 .warning-icon {
@@ -46,9 +18,10 @@ section {
   font-weight: 600;
 }
 h2 {
-  margin: 18px 0 8px;
+  margin: 18px 0 0;
   font: var(--mosaik-typography-subtitle1);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 p {
   margin: 8px 0 16px;
@@ -74,7 +47,7 @@ li + li {
 .blocked {
   color: var(--mosaik-color-warning-600);
 }
-footer {
+.dialog-actions {
   display: flex;
   flex: 0 0 auto;
   flex-wrap: wrap;

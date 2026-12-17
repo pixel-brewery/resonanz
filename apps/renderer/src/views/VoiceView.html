@@ -17,7 +17,8 @@
       <h1>
         {{
           presenter.session.session()
-            ? intl.t('loc.resonanz.voice.sessionTitle', presenter.session.session()?.title ?? '')
+            ? ('loc.resonanz.voice.sessionTitle'
+              | translate: presenter.session.session()?.title ?? '')
             : ('loc.resonanz.voice.title' | translate)
         }}
       </h1>
@@ -58,8 +59,8 @@
       "
       [playbackRange]="presenter.state() === 'playing' ? presenter.originalRange() : null"
       [selectedChapterId]="presenter.session.selectedChapterId()"
-      (chapterSelected)="presenter.session.selectChapter($event)"
-      (markerSelected)="presenter.session.selectMarker($event)"
+      (chapterSelected)="presenter.selectChapterCommand.execute($event)"
+      (markerSelected)="presenter.selectMarkerCommand.execute($event)"
     >
       <div class="voice-response" role="status" aria-live="polite" test-id="voice-response">
         <span class="voice-status"
@@ -84,11 +85,8 @@
             @if (presenter.state() === 'playing' && presenter.activeEvidence(); as evidence) {
               <p class="original-quote">
                 {{
-                  intl.t(
-                    'loc.resonanz.voice.originalQuote',
-                    evidence.atMs | duration,
-                    evidence.quote
-                  )
+                  'loc.resonanz.voice.originalQuote'
+                    | translate: (evidence.atMs | duration) : evidence.quote
                 }}
               </p>
             }
@@ -117,8 +115,10 @@
             [disabled]="!presenter.canAsk()"
             [attr.aria-disabled]="!presenter.canAsk()"
             [attr.tabindex]="presenter.canAsk() ? 0 : -1"
-            (click)="presenter.ask(intl.message(question))"
-            (keydown)="askWithKey($event, question)"
+            [presenterCommand]="{ click: presenter.askCommand }"
+            [presenterCommandParameter]="question | message"
+            [resonanzKeyActivation]="presenter.askCommand"
+            [keyActivationParameter]="question | message"
           />
         }
       }
@@ -135,7 +135,7 @@
         [icon]="presenter.state() === 'playing' ? 'pause' : 'play'"
         appearance="outline"
         [disabled]="!presenter.canPlayOriginal()"
-        (click)="presenter.playOriginal()"
+        [presenterCommand]="{ click: presenter.playOriginalCommand }"
       />
       <button
         class="microphone"
@@ -146,7 +146,7 @@
           (presenter.interruptible() ? 'loc.resonanz.capture.interrupt' : 'loc.resonanz.nav.voice')
             | translate
         "
-        (click)="presenter.microphone()"
+        [presenterCommand]="{ click: presenter.microphoneCommand }"
       >
         @if (presenter.interruptible()) {
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -181,7 +181,7 @@
         icon="save"
         appearance="outline"
         [disabled]="!presenter.lastAnswer() || presenter.noteSaved() || presenter.noteSaving()"
-        (click)="presenter.saveNote()"
+        [presenterCommand]="{ click: presenter.saveNoteCommand }"
       />
     </div>
     @if (presenter.liveHere()) {
@@ -190,7 +190,7 @@
           [label]="'loc.resonanz.capture.interrupt' | translate"
           test-id="live-interrupt"
           appearance="plain"
-          (click)="presenter.capture.interrupt()"
+          [presenterCommand]="{ click: presenter.interruptCommand }"
         />
         <mosaik-button
           [label]="
@@ -200,21 +200,21 @@
             ) | translate
           "
           appearance="plain"
-          (click)="presenter.capture.muteMicrophone()"
+          [presenterCommand]="{ click: presenter.muteMicrophoneCommand }"
         />
         <mosaik-button
           test-id="voice-end"
           [label]="'loc.resonanz.voice.stop' | translate"
           appearance="plain"
           variant="danger"
-          (click)="presenter.capture.stop()"
+          [presenterCommand]="{ click: presenter.stopCaptureCommand }"
         />
       </div>
     }
     <span class="caption">{{
       presenter.interruptible()
         ? ('loc.resonanz.voice.interruptHint' | translate)
-        : intl.t('loc.resonanz.voice.promptShortcut', presenter.shortcut())
+        : ('loc.resonanz.voice.promptShortcut' | translate: presenter.shortcut())
     }}</span>
   </footer>
 </div>

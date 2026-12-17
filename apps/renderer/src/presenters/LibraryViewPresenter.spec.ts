@@ -17,9 +17,10 @@ import { LibraryStore } from '../services/LibraryStore';
 import { NativeTranscriptionService } from '../services/NativeTranscriptionService';
 import { TranslateFacade } from '../services/TranslateFacade';
 import { WaveformService } from '../services/WaveformService';
-import { CapturePresenter } from './CapturePresenter';
-import { LibraryPresenter } from './LibraryPresenter';
-import { ShellPresenter } from './ShellPresenter';
+import { CaptureStore } from '../services/CaptureStore';
+import { LibraryViewPresenter } from './LibraryViewPresenter';
+import { SessionDeletionDialog } from '../services/SessionDeletionDialog';
+import { ShellStore } from '../services/ShellStore';
 
 vi.mock('../services/TranslateFacade', () => ({ TranslateFacade: class TranslateFacade {} }));
 
@@ -170,7 +171,7 @@ function scope(
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
-      LibraryPresenter,
+      LibraryViewPresenter,
       { provide: DesktopApi, useValue: api },
       { provide: LibraryStore, useValue: library },
       { provide: NativeTranscriptionService, useValue: { transcribe: vi.fn() } },
@@ -183,8 +184,9 @@ function scope(
         },
       },
       { provide: WaveformService, useValue: waveforms },
-      { provide: CapturePresenter, useValue: { active: signal(false) } },
-      { provide: ShellPresenter, useValue: { assistantName: () => 'Codex' } },
+      { provide: CaptureStore, useValue: { active: signal(false) } },
+      { provide: ShellStore, useValue: { assistantName: () => 'Codex' } },
+      { provide: SessionDeletionDialog, useValue: { bind: vi.fn() } },
       { provide: Router, useValue: { navigate: vi.fn(async () => true) } },
       {
         provide: ActivatedRoute,
@@ -195,7 +197,7 @@ function scope(
       },
     ],
   });
-  const presenter = TestBed.inject(LibraryPresenter);
+  const presenter = TestBed.inject(LibraryViewPresenter);
   if (options.view) presenter.view.set(options.view);
   if (options.weekOffset !== undefined) presenter.weekOffset.set(options.weekOffset);
   TestBed.tick();

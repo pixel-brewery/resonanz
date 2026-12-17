@@ -1,4 +1,5 @@
-@let capture = shell.capture;
+@let capture = presenter.capture;
+@let shell = presenter.shell;
 <footer
   class="status-bar"
   test-id="status-bar"
@@ -7,7 +8,11 @@
   @if (capture.active() && !shell.capturePanelOpen()) {
     <div class="capture" test-id="active-capture" role="status">
       <span class="status-dot" [class.recording]="capture.state() !== 'paused'"></span
-      ><button class="text-button capture-label" type="button" (click)="shell.openCapture()">
+      ><button
+        class="text-button capture-label"
+        type="button"
+        [presenterCommand]="{ click: presenter.openCaptureCommand }"
+      >
         <span>{{
           capture.mode() === 'conversation'
             ? ('loc.resonanz.capture.liveConversation' | translate)
@@ -34,7 +39,7 @@
           size="small"
           appearance="plain"
           [label]="'loc.resonanz.capture.interrupt' | translate"
-          (click)="capture.interrupt()"
+          [presenterCommand]="{ click: presenter.interruptCommand }"
         /><mosaik-button
           size="small"
           icon="mic"
@@ -51,7 +56,7 @@
               : 'loc.resonanz.capture.mute'
             ) | translate
           "
-          (click)="capture.muteMicrophone()"
+          [presenterCommand]="{ click: presenter.muteMicrophoneCommand }"
         />
       }
       @if (capture.state() === 'paused') {
@@ -62,7 +67,7 @@
           appearance="plain"
           [attr.aria-label]="'loc.resonanz.common.resume' | translate"
           [attr.title]="'loc.resonanz.common.resume' | translate"
-          (click)="capture.resume()"
+          [presenterCommand]="{ click: presenter.resumeCommand }"
         />
       } @else {
         <mosaik-button
@@ -73,7 +78,7 @@
           [attr.aria-label]="'loc.resonanz.common.pause' | translate"
           [attr.title]="'loc.resonanz.common.pause' | translate"
           [disabled]="capture.busy()"
-          (click)="capture.pause()"
+          [presenterCommand]="{ click: presenter.pauseCommand }"
         />
       }
       <mosaik-button
@@ -85,16 +90,16 @@
         [attr.aria-label]="'loc.resonanz.common.stop' | translate"
         [attr.title]="'loc.resonanz.common.stop' | translate"
         [disabled]="capture.busy()"
-        (click)="capture.stop()"
+        [presenterCommand]="{ click: presenter.stopCommand }"
       />
     </div>
   }
-  @if (playback.nowPlaying(); as playing) {
+  @if (presenter.playback.nowPlaying(); as playing) {
     <resonanz-mini-player
       [playback]="playing"
-      (toggled)="playback.toggle()"
-      (stopped)="playback.stop()"
-      (opened)="playback.open()"
+      (toggled)="presenter.togglePlaybackCommand.execute()"
+      (stopped)="presenter.stopPlaybackCommand.execute()"
+      (opened)="presenter.openPlaybackCommand.execute()"
     />
   }
   @if (shell.processingActivities()[0]; as activity) {
@@ -102,7 +107,7 @@
       test-id="status-processing"
       [activity]="activity"
       [compact]="true"
-      (opened)="shell.openProcessing(activity.sessionId)"
+      (opened)="presenter.openProcessingCommand.execute(activity.sessionId)"
     />
     @if (shell.processingActivities().length > 1) {
       <mosaik-button
@@ -111,27 +116,29 @@
         appearance="plain"
         [label]="'+' + (shell.processingActivities().length - 1)"
         [attr.aria-label]="
-          intl.t('loc.resonanz.processing.moreSessions', shell.processingActivities().length - 1)
+          'loc.resonanz.processing.moreSessions'
+            | translate: shell.processingActivities().length - 1
         "
         [attr.title]="
-          intl.t('loc.resonanz.processing.moreSessions', shell.processingActivities().length - 1)
+          'loc.resonanz.processing.moreSessions'
+            | translate: shell.processingActivities().length - 1
         "
-        (click)="shell.openLibrary()"
+        [presenterCommand]="{ click: presenter.openLibraryCommand }"
       />
     }
   }
   <span class="flex-spacer"></span>
   <resonanz-notification-bell
-    [notices]="notifications.notices()"
-    [unreadCount]="notifications.unreadCount()"
-    [readCount]="notifications.readCount()"
-    (opened)="notifications.prune()"
-    (markedAllRead)="notifications.markAllAsRead()"
-    (clearedRead)="notifications.clearRead()"
+    [notices]="presenter.notifications.notices()"
+    [unreadCount]="presenter.notifications.unreadCount()"
+    [readCount]="presenter.notifications.readCount()"
+    (opened)="presenter.pruneNotificationsCommand.execute()"
+    (markedAllRead)="presenter.markAllReadCommand.execute()"
+    (clearedRead)="presenter.clearReadCommand.execute()"
   />
-  @if (updates.state(); as update) {
+  @if (presenter.updates.state(); as update) {
     <span class="version" test-id="app-version">{{
-      intl.t('loc.resonanz.update.version', update.currentVersion)
+      'loc.resonanz.update.version' | translate: update.currentVersion
     }}</span>
     @if (update.kind === 'available' || update.kind === 'downloading') {
       <span class="update-download">
@@ -140,18 +147,18 @@
           icon="download"
           appearance="plain"
           [attr.test-id]="update.kind === 'available' ? 'download-update' : 'update-downloading'"
-          [disabled]="update.kind === 'downloading' || updates.busy()"
+          [disabled]="update.kind === 'downloading' || presenter.updates.busy()"
           [attr.aria-label]="
             update.kind === 'available'
-              ? intl.t('loc.resonanz.update.downloadVersion', update.targetVersion)
+              ? ('loc.resonanz.update.downloadVersion' | translate: update.targetVersion)
               : ('loc.resonanz.update.downloading' | translate)
           "
           [attr.title]="
             update.kind === 'available'
-              ? intl.t('loc.resonanz.update.downloadVersion', update.targetVersion)
+              ? ('loc.resonanz.update.downloadVersion' | translate: update.targetVersion)
               : ('loc.resonanz.update.downloading' | translate)
           "
-          (click)="updates.download()"
+          [presenterCommand]="{ click: presenter.downloadUpdateCommand }"
         />
         @if (update.kind === 'downloading') {
           <span
@@ -185,14 +192,14 @@
         iconSize="small"
         appearance="soft"
         [label]="'loc.resonanz.update.restart' | translate"
-        [disabled]="updates.busy() || capture.active()"
-        [attr.aria-label]="intl.t('loc.resonanz.update.installVersion', update.targetVersion)"
+        [disabled]="presenter.updates.busy() || capture.active()"
+        [attr.aria-label]="'loc.resonanz.update.installVersion' | translate: update.targetVersion"
         [attr.title]="
           capture.active()
             ? ('loc.resonanz.update.captureActive' | translate)
-            : intl.t('loc.resonanz.update.installVersion', update.targetVersion)
+            : ('loc.resonanz.update.installVersion' | translate: update.targetVersion)
         "
-        (click)="updates.install()"
+        [presenterCommand]="{ click: presenter.installUpdateCommand }"
       />
     }
   }

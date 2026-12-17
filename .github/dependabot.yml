@@ -26,8 +26,8 @@ updates:
         patterns: ['@pixel-brewery/synapse-*']
       pixel-brewery-platform:
         patterns: ['@pixel-brewery/archipel-*']
-      pixel-brewery-ngpel:
-        patterns: ['@pixel-brewery/ngpel-*']
+      pixel-brewery-presenter:
+        patterns: ['@pixel-brewery/presenter-*']
   - package-ecosystem: github-actions
     directory: /
     rebase-strategy: auto

@@ -5,19 +5,21 @@
       test-id="settings-search"
       [placeholder]="'loc.resonanz.settings.search' | translate"
       [attr.aria-label]="'loc.resonanz.settings.search' | translate"
-      [formField]="searchForm.text"
+      [formField]="presenter.searchForm.text"
     />
     <nav test-id="settings-navigation">
-      @for (section of sections; track section.id) {
+      @for (section of presenter.sections; track section.id) {
         <mosaik-button
           [icon]="section.icon"
           iconSize="small"
-          [appearance]="activeSection() === section.id ? 'soft' : 'plain'"
-          [hidden]="!visibility()[section.id]"
-          [attr.aria-current]="activeSection() === section.id ? 'location' : null"
+          [appearance]="presenter.activeSection() === section.id ? 'soft' : 'plain'"
+          [hidden]="!presenter.visibility()[section.id]"
+          [attr.aria-current]="presenter.activeSection() === section.id ? 'location' : null"
           fit="width"
           horizontalContentAlignment="left"
-          (click)="scroll(section.id)"
+          [resonanzScrollIntoView]="'settings-' + section.id"
+          [presenterCommand]="{ click: presenter.selectSectionCommand }"
+          [presenterCommandParameter]="section.id"
           ><span slot="label" class="section-label">{{
             section.label | message
           }}</span></mosaik-button
@@ -56,7 +58,7 @@
     </header>
     <div class="settings-scroll" test-id="settings-content">
       <div class="settings-grid">
-        <section id="settings-recording" [hidden]="!visibility()['recording']">
+        <section id="settings-recording" [hidden]="!presenter.visibility()['recording']">
           <h2>{{ 'loc.resonanz.capture.recording' | translate }}</h2>
           <div class="settings-card">
             <div class="setting device-setting">
@@ -79,7 +81,7 @@
                 appearance="plain"
                 size="small"
                 [disabled]="presenter.capture.active()"
-                (click)="presenter.capture.loadDevices()"
+                [presenterCommand]="{ click: presenter.loadDevicesCommand }"
               />
             </div>
             <div class="setting toggle-setting">
@@ -138,7 +140,7 @@
             </div>
           </div>
         </section>
-        <section id="settings-assistant" [hidden]="!visibility()['assistant']">
+        <section id="settings-assistant" [hidden]="!presenter.visibility()['assistant']">
           <h2>{{ 'loc.resonanz.settings.assistant' | translate }}</h2>
           <div class="settings-card">
             <div class="provider-row">
@@ -174,7 +176,8 @@
                 appearance="outline"
                 [isBusy]="presenter.form.provider().value() === 'claude' && presenter.testing()"
                 [disabled]="presenter.capture.active() || presenter.saving() || presenter.testing()"
-                (click)="chooseProvider('claude')"
+                [presenterCommand]="{ click: presenter.chooseProviderCommand }"
+                presenterCommandParameter="claude"
               />
             </div>
             <div class="provider-row">
@@ -210,7 +213,8 @@
                 appearance="outline"
                 [isBusy]="presenter.form.provider().value() === 'codex' && presenter.testing()"
                 [disabled]="presenter.capture.active() || presenter.saving() || presenter.testing()"
-                (click)="chooseProvider('codex')"
+                [presenterCommand]="{ click: presenter.chooseProviderCommand }"
+                presenterCommandParameter="codex"
               />
             </div>
             <div class="setting">
@@ -221,7 +225,7 @@
                   value="transcript"
                   fit="width"
                   [isChecked]="presenter.form.context().value() === 'transcript'"
-                  (checked)="presenter.form.context().value.set('transcript')"
+                  (checked)="presenter.setContextCommand.execute('transcript')"
                   ><span slot="label">{{
                     'loc.resonanz.question.transcriptOnly' | translate
                   }}</span></mosaik-segment-item
@@ -229,7 +233,7 @@
                   value="transcriptAndMoments"
                   fit="width"
                   [isChecked]="presenter.form.context().value() === 'transcriptAndMoments'"
-                  (checked)="presenter.form.context().value.set('transcriptAndMoments')"
+                  (checked)="presenter.setContextCommand.execute('transcriptAndMoments')"
                   ><span slot="label">{{
                     'loc.resonanz.settings.contextMarkers' | translate
                   }}</span></mosaik-segment-item
@@ -250,7 +254,10 @@
               />
             </div>
           </div>
-          <details class="connection-details" [open]="connectionOpen() || !!presenter.login()">
+          <details
+            class="connection-details"
+            [open]="presenter.connectionOpen() || !!presenter.login()"
+          >
             <summary>{{ 'loc.resonanz.settings.connectionDetails' | translate }}</summary>
             <div class="setting" test-id="assistant-status">
               @if (presenter.checking()) {
@@ -269,7 +276,7 @@
                       test-id="assistant-logout"
                       [label]="'loc.resonanz.auth.logout' | translate"
                       appearance="plain"
-                      (click)="presenter.logout()"
+                      [presenterCommand]="{ click: presenter.logoutCommand }"
                     />
                   } @else {
                     @for (method of presenter.authMethods(); track method.id) {
@@ -278,7 +285,8 @@
                         [label]="method.label"
                         appearance="outline"
                         [disabled]="presenter.saving()"
-                        (click)="presenter.connect(method.id)"
+                        [presenterCommand]="{ click: presenter.connectCommand }"
+                        [presenterCommandParameter]="method.id"
                       />
                     }
                   }
@@ -289,7 +297,7 @@
                 appearance="plain"
                 [disabled]="!presenter.status()?.authenticated || presenter.testing()"
                 [isBusy]="presenter.testing()"
-                (click)="presenter.testAssistant()"
+                [presenterCommand]="{ click: presenter.testAssistantCommand }"
               />
               @if (presenter.testResult(); as result) {
                 <p class="success" role="status">{{ result }}</p>
@@ -300,7 +308,7 @@
                 icon="refresh"
                 appearance="plain"
                 [disabled]="presenter.checking()"
-                (click)="presenter.saveAndCheck()"
+                [presenterCommand]="{ click: presenter.saveAndCheckCommand }"
               />
             </div>
             <resonanz-assistant-login />
@@ -335,12 +343,12 @@
                 [disabled]="
                   presenter.form().invalid() || presenter.saving() || presenter.capture.active()
                 "
-                (click)="presenter.saveAndCheck()"
+                [presenterCommand]="{ click: presenter.saveAndCheckCommand }"
               />
             </div>
           </details>
         </section>
-        <section id="settings-transcription" [hidden]="!visibility()['transcription']">
+        <section id="settings-transcription" [hidden]="!presenter.visibility()['transcription']">
           <h2>{{ 'loc.resonanz.settings.transcription' | translate }}</h2>
           <div class="settings-card">
             <div class="setting">
@@ -407,7 +415,7 @@
             </div>
           </div>
         </section>
-        <section id="settings-profile" [hidden]="!visibility()['profile']">
+        <section id="settings-profile" [hidden]="!presenter.visibility()['profile']">
           <h2>{{ 'loc.resonanz.settings.you' | translate }}</h2>
           <div class="settings-card">
             <div class="setting">
@@ -429,7 +437,7 @@
             </div>
           </div>
         </section>
-        <section id="settings-speech" [hidden]="!visibility()['speech']">
+        <section id="settings-speech" [hidden]="!presenter.visibility()['speech']">
           <h2>{{ 'loc.resonanz.nav.voice' | translate }}</h2>
           <div class="settings-card">
             <div class="setting recognition">
@@ -440,11 +448,11 @@
                     presenter.library.capabilities()?.platform === 'darwin'
                       ? 'macOS'
                       : ('loc.resonanz.settings.os' | translate)
-                  }}, {{ conversationLanguage() }}</span
+                  }}, {{ presenter.conversationLanguage() }}</span
                 >
               </div>
-              <span class="availability" [class.success]="recognitionAvailable()">{{
-                recognitionAvailable() ? '✓' : '!'
+              <span class="availability" [class.success]="presenter.recognitionAvailable()">{{
+                presenter.recognitionAvailable() ? '✓' : '!'
               }}</span>
             </div>
             <div class="setting">
@@ -478,7 +486,7 @@
                 [step]="1"
                 [ticks]="5"
                 [disabled]="presenter.capture.active()"
-                (rangeValueChanged)="presenter.setSpeechRateIndex($event.newValue)"
+                (rangeValueChanged)="presenter.setSpeechRateIndexCommand.execute($event.newValue)"
                 [attr.aria-label]="'loc.resonanz.settings.speechRate' | translate"
               /><span class="range-labels caption"
                 ><span>{{ 'loc.resonanz.settings.speechSlow' | translate }}</span
@@ -505,23 +513,23 @@
             </div>
           </details>
         </section>
-        <section id="settings-storage" [hidden]="!visibility()['storage']">
+        <section id="settings-storage" [hidden]="!presenter.visibility()['storage']">
           <h2>{{ 'loc.resonanz.settings.storage' | translate }}</h2>
           <div class="settings-card">
             <div class="setting">
               <resonanz-storage-breakdown
                 label="loc.resonanz.settings.localData"
-                [segments]="storageSegments()"
+                [segments]="presenter.storageSegments()"
                 [totalBytes]="presenter.library.storage()?.totalBytes ?? 0"
                 [busy]="presenter.library.measuringStorage()"
                 busyLabel="loc.resonanz.settings.measuringStorage"
               />
               <p class="caption">
                 {{
-                  intl.t(
-                    'loc.resonanz.settings.storageHint',
-                    presenter.library.storage()?.sessionCount ?? presenter.library.sessions().length
-                  )
+                  'loc.resonanz.settings.storageHint'
+                    | translate
+                      : presenter.library.storage()?.sessionCount ??
+                          presenter.library.sessions().length
                 }}
               </p>
             </div>
@@ -555,7 +563,7 @@
                   "
                   icon="folder"
                   appearance="outline"
-                  (click)="reveal()"
+                  [presenterCommand]="{ click: presenter.revealCommand }"
                 /><mosaik-button
                   [label]="'loc.resonanz.settings.deleteAll' | translate"
                   icon="trash"
@@ -568,17 +576,21 @@
                     !presenter.library.sessions().length
                   "
                   [attr.title]="presenter.clearBlockedReason() | message"
-                  (click)="presenter.requestClearLibrary()"
+                  [presenterCommand]="{ click: presenter.requestClearLibraryCommand }"
                 />
               </div>
               <p class="caption">{{ 'loc.resonanz.settings.onlineHint' | translate }}</p>
             </div>
           </div>
         </section>
-        <section id="settings-shortcuts" class="wide-section" [hidden]="!visibility()['shortcuts']">
+        <section
+          id="settings-shortcuts"
+          class="wide-section"
+          [hidden]="!presenter.visibility()['shortcuts']"
+        >
           <h2>{{ 'loc.resonanz.settings.shortcutsEverywhere' | translate }}</h2>
           <div class="settings-card shortcut-grid">
-            @for (shortcut of shortcuts(); track shortcut.id) {
+            @for (shortcut of presenter.shortcuts(); track shortcut.id) {
               <div>
                 <span>{{ shortcut.label | message }}</span><mosaik-kbd
                   [value]="shortcut.keys"
@@ -591,7 +603,7 @@
         <section
           id="settings-appearance"
           class="wide-section"
-          [hidden]="!visibility()['appearance']"
+          [hidden]="!presenter.visibility()['appearance']"
         >
           <h2>{{ 'loc.resonanz.settings.appearance' | translate }}</h2>
           <div class="settings-card">
@@ -622,27 +634,32 @@
             </div>
           </div>
         </section>
-        <section id="settings-updates" class="wide-section" [hidden]="!visibility()['updates']">
+        <section
+          id="settings-updates"
+          class="wide-section"
+          [hidden]="!presenter.visibility()['updates']"
+        >
           <h2>{{ 'loc.resonanz.settings.updates' | translate }}</h2>
           <div class="settings-card">
             <div class="setting update-setting" test-id="update-settings">
               <div class="update-summary">
                 <strong>{{
-                  intl.t('loc.resonanz.update.version', updates.state()?.currentVersion ?? '–')
+                  'loc.resonanz.update.version'
+                    | translate: presenter.updates.state()?.currentVersion ?? '–'
                 }}</strong>
                 <span class="caption" test-id="update-status" role="status">{{
-                  updateStatus()
+                  presenter.updateStatus()
                 }}</span>
               </div>
-              @switch (updates.state()?.kind) {
+              @switch (presenter.updates.state()?.kind) {
                 @case ('available') {
                   <mosaik-button
                     test-id="settings-download-update"
                     icon="download"
                     appearance="solid"
                     [label]="'loc.resonanz.update.download' | translate"
-                    [disabled]="updates.busy()"
-                    (click)="updates.download()"
+                    [disabled]="presenter.updates.busy()"
+                    [presenterCommand]="{ click: presenter.downloadUpdateCommand }"
                   />
                 }
                 @case ('ready') {
@@ -651,8 +668,8 @@
                     icon="refresh"
                     appearance="solid"
                     [label]="'loc.resonanz.update.restart' | translate"
-                    [disabled]="updates.busy() || presenter.capture.active()"
-                    (click)="updates.install()"
+                    [disabled]="presenter.updates.busy() || presenter.capture.active()"
+                    [presenterCommand]="{ click: presenter.installUpdateCommand }"
                   />
                 }
                 @default {
@@ -662,20 +679,20 @@
                     appearance="outline"
                     [label]="'loc.resonanz.update.check' | translate"
                     [disabled]="
-                      updates.busy() ||
-                      !updates.state() ||
-                      updates.state()?.kind === 'disabled' ||
-                      updates.state()?.kind === 'checking' ||
-                      updates.state()?.kind === 'downloading'
+                      presenter.updates.busy() ||
+                      !presenter.updates.state() ||
+                      presenter.updates.state()?.kind === 'disabled' ||
+                      presenter.updates.state()?.kind === 'checking' ||
+                      presenter.updates.state()?.kind === 'downloading'
                     "
-                    (click)="updates.check()"
+                    [presenterCommand]="{ click: presenter.checkUpdatesCommand }"
                   />
                 }
               }
             </div>
           </div>
         </section>
-        @if (noMatches()) {
+        @if (presenter.noMatches()) {
           <p class="caption wide-section" role="status">
             {{ 'loc.resonanz.settings.noMatches' | translate }}
           </p>
@@ -684,21 +701,3 @@
     </div>
   </div>
 </div>
-
-@if (presenter.confirmingClear()) {
-  <resonanz-confirmation-dialog
-    title="loc.resonanz.settings.clearTitle"
-    description="loc.resonanz.settings.clearDescription"
-    [details]="[
-      intl.t('loc.resonanz.settings.clearSessions', presenter.library.sessions().length),
-      'loc.resonanz.settings.clearContents',
-    ]"
-    warning="loc.resonanz.settings.clearWarning"
-    confirmLabel="loc.resonanz.settings.clearConfirm"
-    confirmTestId="confirm-clear-library"
-    [busy]="presenter.clearingLibrary()"
-    [blockedReason]="presenter.clearBlockedReason()"
-    (confirmed)="presenter.clearLibrary()"
-    (cancelled)="presenter.cancelClearLibrary()"
-  />
-}

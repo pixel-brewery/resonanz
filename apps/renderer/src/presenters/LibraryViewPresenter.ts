@@ -1,25 +1,27 @@
-import {
-  sessionDisplayState,
-  isSessionProcessing,
-  needsSessionAttention,
-} from './sessionProcessing';
-import { groupLibrarySessions } from './libraryGrouping';
-import { sessionDeletionDetails } from './sessionDeletionDetails';
-import { TranslateFacade } from '../services/TranslateFacade';
 // #region Imports
-import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { form, maxLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ViewPresenter, command } from '@pixel-brewery/presenter-angular';
 import type { ISession, ISessionSummary } from '@resonanz/contracts';
+import type { ILandscapeItem, ITopicPoint } from '../components/visualization/VisualizationModels';
+import { CaptureStore } from '../services/CaptureStore';
 import { DesktopApi } from '../services/DesktopApi';
 import { LibraryStore } from '../services/LibraryStore';
-import { CapturePresenter } from './CapturePresenter';
-import { ShellPresenter } from './ShellPresenter';
-import { WaveformService } from '../services/WaveformService';
 import { NativeTranscriptionService } from '../services/NativeTranscriptionService';
+import { SessionDeletionDialog } from '../services/SessionDeletionDialog';
+import { ShellStore } from '../services/ShellStore';
+import { TranslateFacade } from '../services/TranslateFacade';
+import { WaveformService } from '../services/WaveformService';
+import { groupLibrarySessions } from './libraryGrouping';
+import { sessionDeletionDetails } from './sessionDeletionDetails';
+import {
+  isSessionProcessing,
+  needsSessionAttention,
+  sessionDisplayState,
+} from './sessionProcessing';
 import { isMyTask, sessionMarkers, sessionTopicThreads } from './sessionVisualization';
-import type { ILandscapeItem } from '../components/visualization/VisualizationModels';
 // #endregion
 
 interface ILibraryDetailRequest {
@@ -27,9 +29,23 @@ interface ILibraryDetailRequest {
   readonly revision: string;
 }
 
+/** A session the library opens, optionally on a specific tab or in title editing. */
+export interface ILibraryOpenRequest {
+  readonly id: string;
+  readonly tab?: string;
+  readonly edit?: boolean;
+}
+
+/** A task completion change from the selected session's preview. */
+export interface ILibraryTaskCompletion {
+  readonly taskId: string;
+  readonly completed: boolean;
+}
+
 /** Projects the real library into searchable, collection-aware recording views. */
 @Injectable()
-export class LibraryPresenter {
+export class LibraryViewPresenter extends ViewPresenter {
+  // #region Fields
   private static readonly _detailConcurrency = 2;
   private static readonly _recentDetailLimit = 30;
   private readonly _intl = inject(TranslateFacade);
@@ -54,12 +70,29 @@ export class LibraryPresenter {
   private _destroyed = false;
   private _searchVersion = 0;
   private _searchTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly _filter = signal('all');
+  private readonly _selectedThreadId = signal<string | null>(null);
+  private readonly _deleting = signal(false);
+  private readonly _editingCollection = signal(false);
+  private readonly _confirmCollectionDeletion = signal(false);
+  private readonly _mutating = signal(false);
+  public readonly viewTabs = [
+    { id: 'landscape', label: 'loc.resonanz.library.landscape' },
+    { id: 'list', label: 'loc.resonanz.library.list' },
+  ] as const;
+  public readonly filters = [
+    { id: 'all', label: 'loc.resonanz.library.all' },
+    { id: 'today', label: 'loc.resonanz.common.today' },
+    { id: 'mine', label: 'loc.resonanz.library.myTasks' },
+    { id: 'processing', label: 'loc.resonanz.capture.processing' },
+    { id: 'attention', label: 'loc.resonanz.library.attention' },
+  ] as const;
   public readonly waveforms = inject(WaveformService);
   public readonly selectedId = signal<string | null>(null);
-  public readonly filter = signal('all');
+  public readonly filter = this._filter.asReadonly();
   public readonly view = signal('list');
   public readonly weekOffset = signal(0);
-  public readonly selectedThreadId = signal<string | null>(null);
+  public readonly selectedThreadId = this._selectedThreadId.asReadonly();
   public readonly topicThreads = computed(() =>
     sessionTopicThreads(
       this.weekSessions().flatMap((session) => this._details().get(session.id) ?? []),
@@ -71,7 +104,7 @@ export class LibraryPresenter {
       ? this._intl.t('loc.resonanz.landscape.topicExplain', this.shell.assistantName())
       : this._intl.t('loc.resonanz.landscape.tagExplain'),
   );
-  public readonly deleting = signal(false);
+  public readonly deleting = this._deleting.asReadonly();
   public readonly selected = computed(() => this._details().get(this.selectedId() ?? '') ?? null);
   public readonly deletionDetails = computed(() => sessionDeletionDetails(this.selected()));
   public readonly previewState = computed(() =>
@@ -199,16 +232,16 @@ export class LibraryPresenter {
     );
   });
   public readonly library = inject(LibraryStore);
-  public readonly capture = inject(CapturePresenter);
-  public readonly shell = inject(ShellPresenter);
+  public readonly capture = inject(CaptureStore);
+  public readonly shell = inject(ShellStore);
   public readonly filterForm = form(this._filterModel);
   public readonly collectionForm = form(this._collectionModel, (schema) => {
     required(schema.name);
     maxLength(schema.name, 80);
   });
-  public readonly editingCollection = signal(false);
-  public readonly confirmCollectionDeletion = signal(false);
-  public readonly mutating = signal(false);
+  public readonly editingCollection = this._editingCollection.asReadonly();
+  public readonly confirmCollectionDeletion = this._confirmCollectionDeletion.asReadonly();
+  public readonly mutating = this._mutating.asReadonly();
   public readonly scope = computed(() => this._parameters().get('scope'));
   public readonly collection = computed(
     () =>
@@ -244,13 +277,65 @@ export class LibraryPresenter {
     const visible =
       this.view() === 'landscape'
         ? this.weekSessions()
-        : this.sessions().slice(0, LibraryPresenter._recentDetailLimit);
+        : this.sessions().slice(0, LibraryViewPresenter._recentDetailLimit);
     return selected
       ? [selected, ...visible.filter((session) => session.id !== selected.id)]
       : visible;
   });
+  public readonly displayState = sessionDisplayState;
+  public readonly previousWeekCommand = command<void>(() =>
+    this.weekOffset.update((offset) => offset - 1),
+  );
+  public readonly currentWeekCommand = command<void>(() => this.weekOffset.set(0));
+  public readonly nextWeekCommand = command<void>(() =>
+    this.weekOffset.update((offset) => offset + 1),
+  );
+  public readonly selectViewCommand = command<string>((view) => this.view.set(view));
+  public readonly selectFilterCommand = command<string>((filter) => this._filter.set(filter));
+  public readonly selectThreadCommand = command<string>((id) => this._selectedThreadId.set(id));
+  public readonly importSessionCommand = command<void>(() => void this.shell.importSession());
+  public readonly openCaptureCommand = command<void>(() => this.shell.openCapture());
+  public readonly startLiveCommand = command<void>(() => void this.capture.startLive());
+  public readonly selectCommand = command<string>((id) => this.select(id));
+  public readonly openCommand = command<ILibraryOpenRequest>(
+    (request) => void this.open(request.id, request.tab, request.edit),
+  );
+  public readonly openPointCommand = command<ITopicPoint>(
+    (point) => void this.openPoint(point.itemId, point.atMs),
+  );
+  public readonly retryTranscriptionCommand = command<string>(
+    (id) => void this.retryTranscription(id),
+  );
+  public readonly setTaskCompletedCommand = command<ILibraryTaskCompletion>(
+    (change) => void this.setTaskCompleted(change.taskId, change.completed),
+  );
+  public readonly toggleFavoriteCommand = command<ISessionSummary>(
+    (session) => void this.toggleStar(session),
+  );
+  public readonly requestDeletionCommand = command<void>(() => this._deleting.set(true));
+  public readonly beginRenameCommand = command<void>(() => this.beginRename());
+  public readonly renameCollectionCommand = command<void>(() => void this.renameCollection());
+  public readonly requestCollectionDeletionCommand = command<void>(() =>
+    this._confirmCollectionDeletion.set(true),
+  );
+  public readonly cancelCollectionDeletionCommand = command<void>(() =>
+    this._confirmCollectionDeletion.set(false),
+  );
+  public readonly deleteCollectionCommand = command<void>(() => void this.deleteCollection());
+  // #endregion
 
   public constructor() {
+    super();
+    inject(SessionDeletionDialog).bind(
+      computed(() => this.deleting() && !!this.selected()),
+      {
+        session: this.selected,
+        details: this.deletionDetails,
+        busy: this.mutating,
+        confirm: () => void this.deleteSelected(),
+        cancel: () => this._deleting.set(false),
+      },
+    );
     effect(() => {
       const summaries = this.library.sessions();
       untracked(() => {
@@ -282,27 +367,31 @@ export class LibraryPresenter {
           });
       }, 180);
     });
-    inject(DestroyRef).onDestroy(() => {
-      this._destroyed = true;
-      this._detailQueue.clear();
-      this._detailWanted.clear();
-      this._detailFailures.clear();
-      this._detailRevisions.clear();
-      this._plannedSummaries = [];
-      this._plannedTargets = [];
-      this._details.set(new Map());
-      this._searchVersion++;
-      if (this._searchTimer) clearTimeout(this._searchTimer);
-    });
     effect(() => {
       this._parameters();
       untracked(() => {
-        this.editingCollection.set(false);
-        this.confirmCollectionDeletion.set(false);
+        this._editingCollection.set(false);
+        this._confirmCollectionDeletion.set(false);
         this._collectionModel.set({ name: '' });
       });
     });
   }
+
+  /** Stops detail loading and pending search when the library view goes away. */
+  public override dispose(): void {
+    this._destroyed = true;
+    this._detailQueue.clear();
+    this._detailWanted.clear();
+    this._detailFailures.clear();
+    this._detailRevisions.clear();
+    this._plannedSummaries = [];
+    this._plannedTargets = [];
+    this._details.set(new Map());
+    this._searchVersion++;
+    if (this._searchTimer) clearTimeout(this._searchTimer);
+    super.dispose();
+  }
+
   public select(id: string): void {
     this.selectedId.set(id);
     this._detailFailures.delete(id);
@@ -339,7 +428,7 @@ export class LibraryPresenter {
     if (!session || !this.deleting()) return;
     await this.perform(async () => {
       await this._api.request('sessions.delete', { sessionId: session.id });
-      this.deleting.set(false);
+      this._deleting.set(false);
       this.selectedId.set(null);
       await this.library.refresh();
     });
@@ -354,7 +443,6 @@ export class LibraryPresenter {
   public rowMarkers(id: string) {
     return sessionMarkers(this._details().get(id) ?? null);
   }
-  public readonly displayState = sessionDisplayState;
   public status(session: ISessionSummary): string {
     const state = sessionDisplayState(session);
     const progress = session.pipeline?.transcription?.progress;
@@ -427,7 +515,7 @@ export class LibraryPresenter {
   private pumpDetails(): void {
     while (
       !this._destroyed &&
-      this._detailPending.size < LibraryPresenter._detailConcurrency &&
+      this._detailPending.size < LibraryViewPresenter._detailConcurrency &&
       this._detailQueue.size
     ) {
       const [id, request] = this._detailQueue.entries().next().value!;
@@ -497,7 +585,7 @@ export class LibraryPresenter {
     const recent = [...cache.keys()].filter((id) => !this._detailWanted.has(id));
     for (const id of recent.slice(
       0,
-      Math.max(0, recent.length - LibraryPresenter._recentDetailLimit),
+      Math.max(0, recent.length - LibraryViewPresenter._recentDetailLimit),
     ))
       cache.delete(id);
     for (const id of this._detailRevisions.keys())
@@ -529,7 +617,7 @@ export class LibraryPresenter {
     const collection = this.collection();
     if (collection) {
       this._collectionModel.set({ name: collection.name });
-      this.editingCollection.set(true);
+      this._editingCollection.set(true);
     }
   }
   /** Saves the collection name without moving its sessions. */
@@ -542,7 +630,7 @@ export class LibraryPresenter {
         name: this._collectionModel().name,
       });
       await this.library.refresh();
-      this.editingCollection.set(false);
+      this._editingCollection.set(false);
     });
   }
   /** Removes a confirmed collection; its recordings remain in the library. */
@@ -557,13 +645,13 @@ export class LibraryPresenter {
   }
   private async perform(action: () => Promise<void>): Promise<void> {
     if (this.mutating()) return;
-    this.mutating.set(true);
+    this._mutating.set(true);
     try {
       await action();
     } catch (error) {
       this.library.report(error);
     } finally {
-      this.mutating.set(false);
+      this._mutating.set(false);
     }
   }
 }

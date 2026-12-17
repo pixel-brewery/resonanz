@@ -1,0 +1,58 @@
+<ng-template mosaikDialogHeader>
+  @let session = presenter.session();
+  <mosaik-dialog-header>
+    <h2 slot="header" class="dialog-title" id="delete-title">
+      {{ 'loc.resonanz.delete.title' | translate: session?.title ?? '' }}
+    </h2>
+  </mosaik-dialog-header>
+</ng-template>
+<ng-template mosaikDialogContent>
+  @let session = presenter.session();
+  <div class="dialog-content" test-id="delete-session-content" [attr.aria-busy]="presenter.busy()">
+    <p id="delete-description">{{ 'loc.resonanz.delete.contentsIntro' | translate }}</p>
+    <div class="contents">
+      <div class="content-row">
+        <mosaik-icon icon="play" size="small" aria-hidden="true" />
+        <span class="content-label">{{ 'loc.resonanz.capture.recording' | translate }}</span>
+        <span class="content-detail">
+          @if (session && (session.audioAvailable || session.audioBytes > 0)) {
+            {{ session.durationMs | duration }} ·
+            {{ session.audioBytes / 1048576 | localeNumber: 1 }} MB
+          } @else {
+            {{ 'loc.resonanz.delete.none' | translate }}
+          }
+        </span>
+      </div>
+      <div class="content-row">
+        <mosaik-icon icon="comment" size="small" aria-hidden="true" />
+        <span class="content-label">{{ 'loc.resonanz.session.transcript' | translate }}</span>
+        <span class="content-detail">{{ presenter.transcriptDetails() }}</span>
+      </div>
+      <div class="content-row">
+        <mosaik-icon icon="sparkle" size="small" aria-hidden="true" />
+        <span class="content-label">{{ 'loc.resonanz.session.analysisFeatures' | translate }}</span>
+        <span class="content-detail">{{ presenter.analysisDetails() }}</span>
+      </div>
+    </div>
+    <p class="caption">{{ 'loc.resonanz.delete.external' | translate }}</p>
+  </div>
+</ng-template>
+<ng-template mosaikDialogFooter>
+  @let busy = presenter.busy();
+  <footer class="dialog-actions" test-id="delete-session-actions">
+    <mosaik-button
+      [label]="'loc.resonanz.common.cancel' | translate"
+      appearance="outline"
+      [disabled]="busy"
+      [presenterCommand]="{ click: presenter.cancelCommand }"
+    /><mosaik-button
+      test-id="confirm-delete-session"
+      [label]="'loc.resonanz.delete.final' | translate"
+      icon="trash"
+      appearance="solid"
+      variant="danger"
+      [disabled]="busy"
+      [presenterCommand]="{ click: presenter.confirmCommand }"
+    />
+  </footer>
+</ng-template>

@@ -30,10 +30,13 @@ export default defineConfig({
           name: 'presenters',
           environment: 'jsdom',
           fsModuleCache: false,
+          // Mosaik's Angular overlay entry points import untranspiled web-component sources.
+          server: { deps: { inline: [/@pixel-brewery\/mosaik-/] } },
           include: [
             'apps/renderer/src/presenters/**/*.spec.ts',
             'apps/renderer/src/services/**/*.spec.ts',
             'apps/renderer/src/components/**/*.spec.ts',
+            'apps/renderer/src/views/**/*.spec.ts',
           ],
         },
       },

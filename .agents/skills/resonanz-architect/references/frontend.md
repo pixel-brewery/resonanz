@@ -13,16 +13,23 @@ Symphony pattern before adding an alternative composition.
 
 ## Views and owners
 
-Use standalone Angular, OnPush, Signals, supported Signal Forms and focused
-presenters. Keep TypeScript, markup and SCSS in matching files. Views compose
-controls and render state; presenters own application actions/state; directives
-own DOM coordination and pure pipes/functions own display transformations. Use
-read-only derived state and clean up owned subscriptions/effects/media operations.
+Use standalone Angular, OnPush, Signals, supported Signal Forms and the published
+`@pixel-brewery/presenter-angular` MVP implementation; do not add a local MVP layer.
+Keep TypeScript, markup and SCSS in matching files. Every screen, surface and dialog
+is a View (`extends View<XViewPresenter>`, `provideViewPresenter`, empty class body);
+presenters (`extends ViewPresenter`, `@Injectable()`) own state in signals and expose
+every template action as a `command` bound with `[presenterCommand]` or `.execute()`.
+Directives own DOM coordination and pure pipes/functions own display transformations.
+Use read-only derived state and clean up owned subscriptions/effects/media operations.
+Read [frontend architecture](../../../../docs/architecture/frontend/README.md) for the
+command, child-presenter and dialog conventions before adding a View.
 
-Shell/Capture presenters reuse recording/live owners. Ring, Analysis and Questions
-share SessionPresenter; VoicePresenter coordinates question dictation/current live
-conversation. SettingsPresenter owns validated non-secret settings and correlated
-account flows. `DesktopApi` is the renderer's typed host boundary. Do not move
+ShellStore/CaptureStore are root stores that reuse recording/live owners. Ring,
+Analysis, Questions and Recovery reach SessionViewPresenter as `page`;
+VoiceViewPresenter coordinates question dictation/current live conversation.
+SettingsViewPresenter owns validated non-secret settings and correlated account flows.
+Dialogs get their own View/presenter and open through a root feature service over
+Mosaik `DialogService`. `DesktopApi` is the renderer's typed host boundary. Do not move
 native execution, persistence or credentials into an Angular component/service.
 
 Saved-session question dictation currently refuses to start while capture is

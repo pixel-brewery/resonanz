@@ -7,7 +7,7 @@ import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-
 import { Router } from '@angular/router';
 import { AudioPlayer, TextToSpeechService } from '@resonanz/audio';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { CapturePresenter } from '../presenters/CapturePresenter';
+import { CaptureStore } from './CaptureStore';
 import { LibraryStore } from './LibraryStore';
 import { PlaybackStore } from './PlaybackStore';
 // #endregion
@@ -59,7 +59,7 @@ function setup() {
       { provide: AudioPlayer, useValue: player },
       { provide: TextToSpeechService, useValue: speech },
       { provide: Router, useValue: router },
-      { provide: CapturePresenter, useValue: { active } },
+      { provide: CaptureStore, useValue: { active } },
       {
         provide: LibraryStore,
         useValue: { sessions: signal([{ id: 'release', title: 'Release 2.0' }]) },

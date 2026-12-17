@@ -11,11 +11,11 @@
   <div class="setup-body">
     <aside>
       <resonanz-setup-steps
-        [steps]="steps"
-        [activeIndex]="step()"
-        [availableThrough]="availableThrough()"
-        [disabled]="transitioning() || presenter.saving()"
-        (selected)="goToStep($event)"
+        [steps]="presenter.steps"
+        [activeIndex]="presenter.step()"
+        [availableThrough]="presenter.availableThrough()"
+        [disabled]="presenter.transitioning() || presenter.saving()"
+        (selected)="presenter.goToStepCommand.execute($event)"
       />
       <div class="setup-later">
         <p class="caption">{{ 'loc.resonanz.onboarding.editLater' | translate }}</p>
@@ -28,7 +28,7 @@
     </aside>
     <main class="setup-main">
       <div class="setup-content" test-id="onboarding-content">
-        @switch (step()) {
+        @switch (presenter.step()) {
           @case (0) {
             <div class="step-intro">
               <h2>{{ 'loc.resonanz.onboarding.audioTitle' | translate }}</h2>
@@ -36,12 +36,15 @@
             </div>
             <section class="setup-card">
               <div class="card-title">
-                <span class="status-icon" [class.success]="preview.tested()" aria-hidden="true"
-                  ><mosaik-icon [icon]="preview.tested() ? 'check' : 'mic'" size="small"
+                <span
+                  class="status-icon"
+                  [class.success]="presenter.preview.tested()"
+                  aria-hidden="true"
+                  ><mosaik-icon [icon]="presenter.preview.tested() ? 'check' : 'mic'" size="small"
                 /></span>
                 <h3>{{ 'loc.resonanz.capture.microphone' | translate }}</h3>
-                <span class="caption" [class.success]="preview.tested()">{{
-                  (preview.tested()
+                <span class="caption" [class.success]="presenter.preview.tested()">{{
+                  (presenter.preview.tested()
                     ? 'loc.resonanz.onboarding.allowed'
                     : 'loc.resonanz.onboarding.askOnTest'
                   ) | translate
@@ -49,7 +52,7 @@
                 <mosaik-button
                   test-id="onboarding-test-microphone"
                   [label]="
-                    (preview.active()
+                    (presenter.preview.active()
                       ? 'loc.resonanz.onboarding.stopTest'
                       : 'loc.resonanz.onboarding.test'
                     ) | translate
@@ -57,9 +60,9 @@
                   size="small"
                   icon="mic"
                   appearance="outline"
-                  [disabled]="preview.busy() || presenter.capture.active()"
-                  [isBusy]="preview.busy()"
-                  (click)="testMicrophone()"
+                  [disabled]="presenter.preview.busy() || presenter.capture.active()"
+                  [isBusy]="presenter.preview.busy()"
+                  [presenterCommand]="{ click: presenter.testMicrophoneCommand }"
                 />
               </div>
               <div class="device-choice">
@@ -67,7 +70,11 @@
                   test-id="onboarding-microphone"
                   [attr.aria-label]="'loc.resonanz.capture.microphone' | translate"
                   [formField]="presenter.capture.deviceForm.id"
-                  [disabled]="preview.active() || preview.busy() || presenter.capture.active()"
+                  [disabled]="
+                    presenter.preview.active() ||
+                    presenter.preview.busy() ||
+                    presenter.capture.active()
+                  "
                   ><mosaik-select-item
                     value="default"
                     [label]="'loc.resonanz.capture.defaultDevice' | translate"
@@ -79,15 +86,19 @@
                   icon="refresh"
                   appearance="plain"
                   [attr.aria-label]="'loc.resonanz.settings.devices' | translate"
-                  [disabled]="preview.active() || preview.busy() || presenter.capture.active()"
-                  (click)="presenter.capture.loadDevices()"
+                  [disabled]="
+                    presenter.preview.active() ||
+                    presenter.preview.busy() ||
+                    presenter.capture.active()
+                  "
+                  [presenterCommand]="{ click: presenter.loadDevicesCommand }"
                 />
               </div>
               <div class="probe">
-                <resonanz-level-meter [level]="preview.level()" [paused]="!preview.active()" /><span
-                  class="caption"
-                  >{{ 'loc.resonanz.onboarding.say' | translate }}</span
-                >
+                <resonanz-level-meter
+                  [level]="presenter.preview.level()"
+                  [paused]="!presenter.preview.active()"
+                /><span class="caption">{{ 'loc.resonanz.onboarding.say' | translate }}</span>
               </div>
             </section>
             <section class="setup-card">
@@ -115,14 +126,15 @@
               <p>{{ 'loc.resonanz.settings.assistantExplain' | translate }}</p>
             </div>
             <div class="assistant-choices">
-              @for (assistant of assistants(); track assistant.id) {
+              @for (assistant of presenter.assistants(); track assistant.id) {
                 <button
                   type="button"
                   [attr.test-id]="'setup-provider-' + assistant.id"
                   [class.active]="assistant.selected"
                   [attr.aria-pressed]="assistant.selected"
                   [disabled]="presenter.saving() || presenter.capture.active()"
-                  (click)="presenter.selectProvider(assistant.id)"
+                  [presenterCommand]="{ click: presenter.selectProviderCommand }"
+                  [presenterCommandParameter]="assistant.id"
                 >
                   <span class="assistant-title"
                     ><mosaik-icon [icon]="assistant.icon" /><strong>{{ assistant.name }}</strong>
@@ -166,7 +178,8 @@
                     [label]="method.label"
                     appearance="outline"
                     [disabled]="presenter.saving()"
-                    (click)="presenter.connect(method.id)"
+                    [presenterCommand]="{ click: presenter.connectCommand }"
+                    [presenterCommandParameter]="method.id"
                   />
                 }
                 <mosaik-button
@@ -174,7 +187,7 @@
                   icon="refresh"
                   appearance="plain"
                   [disabled]="presenter.checking() || presenter.saving()"
-                  (click)="presenter.saveAndCheck()"
+                  [presenterCommand]="{ click: presenter.saveAndCheckCommand }"
                 />
               </div>
             }
@@ -188,7 +201,7 @@
                   value="transcript"
                   fit="width"
                   [isChecked]="presenter.form.context().value() === 'transcript'"
-                  (checked)="presenter.form.context().value.set('transcript')"
+                  (checked)="presenter.setContextCommand.execute('transcript')"
                   ><span slot="label">{{
                     'loc.resonanz.question.transcriptOnly' | translate
                   }}</span></mosaik-segment-item
@@ -196,7 +209,7 @@
                   value="transcriptAndMoments"
                   fit="width"
                   [isChecked]="presenter.form.context().value() === 'transcriptAndMoments'"
-                  (checked)="presenter.form.context().value.set('transcriptAndMoments')"
+                  (checked)="presenter.setContextCommand.execute('transcriptAndMoments')"
                   ><span slot="label">{{
                     'loc.resonanz.settings.contextMarkers' | translate
                   }}</span></mosaik-segment-item
@@ -212,7 +225,7 @@
                 appearance="outline"
                 [disabled]="!presenter.status()?.authenticated || presenter.testing()"
                 [isBusy]="presenter.testing()"
-                (click)="presenter.testAssistant()"
+                [presenterCommand]="{ click: presenter.testAssistantCommand }"
               /><span class="caption" [class.success]="presenter.testResult()" role="status">{{
                 presenter.testResult() ?? ('loc.resonanz.settings.testHint' | translate)
               }}</span>
@@ -264,7 +277,7 @@
                   track locale
                 ) {
                   @if (locale !== 'de-DE' && locale !== 'en-US') {
-                    <mosaik-select-item [value]="locale" [label]="intl.languageName(locale)" />
+                    <mosaik-select-item [value]="locale" [label]="locale | languageName" />
                   }
                 }</mosaik-select
               ><mosaik-select
@@ -294,25 +307,31 @@
         }
       </div>
       <footer>
-        <span class="caption">{{ intl.t('loc.resonanz.onboarding.step', step() + 1) }}</span>
+        <span class="caption">{{
+          'loc.resonanz.onboarding.step' | translate: presenter.step() + 1
+        }}</span>
         <div>
-          @if (step() > 0) {
+          @if (presenter.step() > 0) {
             <mosaik-button
               [label]="'loc.resonanz.common.back' | translate"
               appearance="plain"
-              [disabled]="transitioning() || presenter.saving()"
-              (click)="goToStep(step() - 1)"
+              [disabled]="presenter.transitioning() || presenter.saving()"
+              [presenterCommand]="{ click: presenter.previousStepCommand }"
             />
           }
           <mosaik-button
             test-id="onboarding-next"
             [label]="
-              (step() === 2 ? 'loc.resonanz.onboarding.finish' : 'loc.resonanz.common.next')
-                | translate
+              (presenter.step() === 2
+                ? 'loc.resonanz.onboarding.finish'
+                : 'loc.resonanz.common.next'
+              ) | translate
             "
             appearance="solid"
-            [disabled]="transitioning() || presenter.saving() || presenter.form().invalid()"
-            (click)="next()"
+            [disabled]="
+              presenter.transitioning() || presenter.saving() || presenter.form().invalid()
+            "
+            [presenterCommand]="{ click: presenter.nextCommand }"
           />
         </div>
       </footer>

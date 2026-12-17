@@ -1,26 +1,59 @@
 # Angular frontend
 
 The renderer uses standalone Angular components, OnPush, Signals, Signal Forms and
-focused presenters. Markup, TypeScript and SCSS live in matching files. Public Mosaik
-Angular components supply controls, Reicon/provider icons and the Soho-based Resonanz
-light/dark themes. AppearanceService follows the system or a saved preference.
+the shared Model-View-Presenter implementation of `@pixel-brewery/presenter-angular`.
+Markup, TypeScript and SCSS live in matching files. Public Mosaik Angular components
+supply controls, Reicon/provider icons and the Soho-based Resonanz light/dark themes.
+AppearanceService follows the system or a saved preference.
+
+## Views and presenters
+
+Every screen, surface and dialog under `apps/renderer/src/views` is a View: a
+standalone OnPush component that `extends View<XViewPresenter>`, provides its
+presenter with `provideViewPresenter()` (or the class plus `VIEW_PRESENTER` when
+child views reach the same presenter) and has an empty class body. The View
+initializes the presenter on mount and disposes it on destruction.
+
+- Presenters under `apps/renderer/src/presenters` extend `ViewPresenter`, hold the
+  screen state in signals and expose every template action as a `command`. Templates
+  bind click actions with `[presenterCommand]`/`[presenterCommandParameter]`;
+  outputs of local components and modifier keys call `command.execute(...)`.
+  Commands wrap the existing asynchronous operations without the busy gate of
+  `asyncCommand`, so buttons keep their previous enabled/disabled states.
+- Tab children (Ring, Analysis, Questions, Recovery) and AssistantLoginView have
+  their own presenters that expose the page presenter as `page`.
+- Root stores in `apps/renderer/src/services` (`ShellStore`, `CaptureStore`,
+  `LibraryStore`, `PlaybackStore`, `UpdateStore`, …) own state shared across views;
+  presenters expose them to templates.
+- DOM coordination lives in directives under `components/`, display transforms in
+  pipes (`translate` with positional parameters, `message`, `localeNumber`,
+  `localeDate`, `durationLabel`, `dueLabel`, `languageName`, `duration`).
+- Dialogs have their own View and presenter under `views/dialogs` and
+  `presenters/dialogs`. A root feature service (`SessionDeletionDialog`,
+  `ConfirmationDialog`) opens them through Mosaik's `DialogService`
+  (`provideDialogs()` in the shell configuration) while the owning presenter's
+  signal stays the source of truth; Escape and backdrop attempts route to the
+  owner's cancel decision. The capture panel stays an inline View because its
+  intrinsic height sizes the native tray window.
+- Reusable presentational components under `components/` stay plain components
+  with inputs and outputs.
 
 ## Feature ownership
 
-- ShellPresenter owns navigation, the shared capture panel, native tray projection and
+- ShellStore owns navigation, the shared capture panel, native tray projection and
   which surfaces show the toolbar and status bar.
-- CapturePresenter composes existing recording/live owners; views never create a
+- CaptureStore composes existing recording/live owners; views never create a
   second recorder for previews or tray mode.
-- LibraryPresenter projects summaries/details, full-text matches, measured waveforms,
+- LibraryViewPresenter projects summaries/details, full-text matches, measured waveforms,
   grouped sessions, stage-specific previews, weekly items and validated topic threads.
-- SessionPresenter owns one session, player, selection, source context and pending run
+- SessionViewPresenter owns one session, player, selection, source context and pending run
   across Ring, Analysis and Questions views.
-- VoicePresenter coordinates saved-session dictation or the existing live conversation
+- VoiceViewPresenter coordinates saved-session dictation or the existing live conversation
   owner. Its operation identity prevents question text from changing source content.
-- SettingsPresenter owns validated non-secret settings and correlated account flows.
+- SettingsViewPresenter owns validated non-secret settings and correlated account flows.
   Debounced saves preserve edits; interface language has a narrow save path that
   remains available during capture.
-- Onboarding reuses SettingsPresenter and an explicitly started microphone preview.
+- OnboardingViewPresenter extends SettingsViewPresenter with an explicitly started microphone preview.
 - MiniRecorderProjection sends a coalesced view of the existing capture to Main.
   A separate passive bootstrap renders MiniRecorderView without workspace, media,
   account or storage initialization.

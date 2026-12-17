@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@angular/compiler';
-import { provideZonelessChangeDetection, signal } from '@angular/core';
+import { provideZonelessChangeDetection, signal, type Signal } from '@angular/core';
 import { getTestBed, TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
@@ -23,15 +23,20 @@ import {
   type ITranscriptEvidence,
   type RequestPayload,
 } from '@resonanz/contracts';
-import { CapturePresenter } from './CapturePresenter';
-import { SessionPresenter } from './SessionPresenter';
+import { CaptureStore } from '../services/CaptureStore';
+import type { IDeleteSessionDialogData } from './dialogs/IDeleteSessionDialogData';
+import { SessionViewPresenter } from './SessionViewPresenter';
 import { DesktopApi } from '../services/DesktopApi';
 import { LibraryStore } from '../services/LibraryStore';
 import { NativeTranscriptionService } from '../services/NativeTranscriptionService';
+import { SessionDeletionDialog } from '../services/SessionDeletionDialog';
 import { TranslateFacade } from '../services/TranslateFacade';
 import { WaveformService } from '../services/WaveformService';
 
 vi.mock('../services/TranslateFacade', () => ({ TranslateFacade: class TranslateFacade {} }));
+vi.mock('../services/SessionDeletionDialog', () => ({
+  SessionDeletionDialog: class SessionDeletionDialog {},
+}));
 
 beforeAll(() => {
   getTestBed().resetTestEnvironment();
@@ -58,6 +63,7 @@ function scope(initialSession?: ISession) {
   const speech = {
     speak: vi.fn(async (_text: string, _options?: ITextToSpeechOptions | null) => undefined),
     stop: vi.fn(),
+    isSpeaking: signal(false),
   };
   const isPlaying = signal(false);
   const currentTime = signal(0);
@@ -94,6 +100,9 @@ function scope(initialSession?: ISession) {
   };
   const parameters = convertToParamMap(initialSession ? { id: initialSession.id } : {});
   const routeParameters = new BehaviorSubject(parameters);
+  const deletionDialog = {
+    bind: vi.fn((_open: Signal<boolean>, _data: IDeleteSessionDialogData) => undefined),
+  };
   const capture = {
     active: signal(false),
     sessionId: signal<string | null>(null),
@@ -102,15 +111,16 @@ function scope(initialSession?: ISession) {
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
-      SessionPresenter,
+      SessionViewPresenter,
       { provide: TranslateFacade, useValue: { locale: () => 'en-US' } },
       { provide: DesktopApi, useValue: api },
       { provide: LibraryStore, useValue: library },
+      { provide: SessionDeletionDialog, useValue: deletionDialog },
       { provide: AudioPlayer, useValue: player },
       { provide: TextToSpeechService, useValue: speech },
       { provide: NativeTranscriptionService, useValue: { activeSessionId: signal(null) } },
       { provide: WaveformService, useValue: { cache: signal(new Map()), load: vi.fn() } },
-      { provide: CapturePresenter, useValue: capture },
+      { provide: CaptureStore, useValue: capture },
       { provide: Router, useValue: { navigate: vi.fn(async () => true) } },
       {
         provide: ActivatedRoute,
@@ -122,9 +132,20 @@ function scope(initialSession?: ISession) {
       },
     ],
   });
-  const presenter = TestBed.inject(SessionPresenter);
+  const presenter = TestBed.inject(SessionViewPresenter);
   TestBed.tick();
-  return { presenter, settings, speech, api, library, player, capture, sessions, routeParameters };
+  return {
+    presenter,
+    settings,
+    speech,
+    api,
+    library,
+    player,
+    capture,
+    sessions,
+    routeParameters,
+    deletionDialog,
+  };
 }
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
@@ -215,7 +236,7 @@ async function at(test: ReturnType<typeof scope>, seconds: number): Promise<void
   TestBed.tick();
 }
 
-describe('SessionPresenter durable processing', () => {
+describe('SessionViewPresenter durable processing', () => {
   it('shows persisted transcription and blocks conflicting actions without a local transcription request', async () => {
     const session: ISession = {
       ...sessionFixture(),
@@ -273,7 +294,7 @@ describe('SessionPresenter durable processing', () => {
   });
 });
 
-describe('SessionPresenter saved-text speech preferences', () => {
+describe('SessionViewPresenter saved-text speech preferences', () => {
   it('passes the saved rate, recognition locale and matching system voice through the unchanged public TTS API', async () => {
     const test = scope();
     test.settings.set({ ...defaultSettings, speechRate: 0.5, voice: 'native-anna' });
@@ -326,7 +347,7 @@ describe('SessionPresenter saved-text speech preferences', () => {
   });
 });
 
-describe('SessionPresenter digest selection', () => {
+describe('SessionViewPresenter digest selection', () => {
   it('selects each actual clip marker and containing chapter, clears missing context, and returns to overview at the actual end', async () => {
     const test = await loadedScope({ ...sessionFixture(), durationMs: 94_000 });
     await test.presenter.selectChapter(test.presenter.chapters()[1]!);
@@ -415,7 +436,7 @@ describe('SessionPresenter digest selection', () => {
   });
 });
 
-describe('SessionPresenter selected chapter details', () => {
+describe('SessionViewPresenter selected chapter details', () => {
   it('counts each analyzed claim once in the half-open chapter interval and excludes ungrounded or outside claims', async () => {
     const session = sessionFixture();
     const analysis = session.analysis!;
@@ -457,7 +478,7 @@ describe('SessionPresenter selected chapter details', () => {
   });
 });
 
-describe('SessionPresenter explicit gap notes', () => {
+describe('SessionViewPresenter explicit gap notes', () => {
   it('saves the original question once with its real related anchor, exposes pending state, and reloads persisted notes', async () => {
     const question = 'A'.repeat(520);
     const test = await loadedScope(gapFixture(question));
@@ -617,5 +638,27 @@ describe('SessionPresenter explicit gap notes', () => {
     expect(test.presenter.savingQuestion()).toBeNull();
     expect(test.sessions.get(SESSION_ID)!.moments).toContainEqual(write.moment);
     expect(test.sessions.get(next.id)!.moments).not.toContainEqual(write.moment);
+  });
+});
+
+describe('SessionViewPresenter deletion dialog', () => {
+  it('opens the bound dialog only for a loaded session, cancels it and deletes on confirmation', async () => {
+    const test = await loadedScope();
+    const [open, data] = test.deletionDialog.bind.mock.calls[0]!;
+    expect(test.deletionDialog.bind).toHaveBeenCalledTimes(1);
+    expect(open()).toBe(false);
+    expect(data.session()?.title).toBe('Controlled session');
+
+    test.presenter.requestDeletionCommand.execute();
+    expect(open()).toBe(true);
+    data.cancel();
+    expect(open()).toBe(false);
+    expect(test.presenter.confirmDeletion()).toBe(false);
+
+    test.presenter.requestDeletionCommand.execute();
+    data.confirm();
+    await vi.waitFor(() =>
+      expect(test.api.request).toHaveBeenCalledWith('sessions.delete', { sessionId: SESSION_ID }),
+    );
   });
 });

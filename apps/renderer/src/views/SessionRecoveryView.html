@@ -1,4 +1,4 @@
-@if (presenter.session(); as session) {
+@if (presenter.page.session(); as session) {
   <mosaik-split
     class="recovery"
     test-id="session-recovery"
@@ -14,54 +14,56 @@
     }"
   >
     <main slot="start">
-      <resonanz-pipeline-steps [items]="presenter.pipelineItems()" />
+      <resonanz-pipeline-steps [items]="presenter.page.pipelineItems()" />
       <div class="recovery-content">
         <section class="recovery-card">
           <div>
-            <h2 test-id="processing-title">{{ title() }}</h2>
+            <h2 test-id="processing-title">{{ presenter.title() }}</h2>
             <p>
               {{
-                (settled()
+                (presenter.settled()
                   ? 'loc.resonanz.processing.transcriptReadyDescription'
-                  : running()
-                    ? stage() === 'transcription'
+                  : presenter.running()
+                    ? presenter.stage() === 'transcription'
                       ? 'loc.resonanz.processing.transcriptionDescription'
                       : 'loc.resonanz.processing.analysisDescription'
-                    : stage() === 'transcription'
+                    : presenter.stage() === 'transcription'
                       ? 'loc.resonanz.recovery.transcriptionDescription'
-                      : retryAt()
+                      : presenter.retryAt()
                         ? 'loc.resonanz.recovery.descriptionAutomatic'
                         : 'loc.resonanz.recovery.description'
                 ) | translate
               }}
             </p>
           </div>
-          @if (stage() === 'analysis' && !running() && !settled()) {
+          @if (presenter.stage() === 'analysis' && !presenter.running() && !presenter.settled()) {
             <div class="diagnostics" test-id="processing-account-diagnostics">
               <div>
-                <span class="status-circle" [class.success]="status()?.installed">{{
-                  status()?.installed ? '✓' : '!'
-                }}</span><span>{{ intl.t('loc.resonanz.recovery.installation', assistant()) }}</span
+                <span class="status-circle" [class.success]="presenter.status()?.installed">{{
+                  presenter.status()?.installed ? '✓' : '!'
+                }}</span><span>{{
+                  'loc.resonanz.recovery.installation' | translate: presenter.assistant()
+                }}</span
                 ><small>{{
-                  status()?.executable ?? ('loc.resonanz.nav.notChecked' | translate)
+                  presenter.status()?.executable ?? ('loc.resonanz.nav.notChecked' | translate)
                 }}</small>
               </div>
               <div>
-                <span class="status-circle" [class.success]="status()?.authenticated">{{
-                  status()?.authenticated ? '✓' : '!'
+                <span class="status-circle" [class.success]="presenter.status()?.authenticated">{{
+                  presenter.status()?.authenticated ? '✓' : '!'
                 }}</span><span>{{ 'loc.resonanz.recovery.account' | translate }}</span
-                ><small>{{ loginLabel() }}</small>
+                ><small>{{ presenter.loginLabel() }}</small>
               </div>
               <div>
                 <span class="status-circle">↻</span
                 ><span>{{
-                  (retryAt()
+                  (presenter.retryAt()
                     ? 'loc.resonanz.recovery.nextAutomaticAttempt'
                     : 'loc.resonanz.recovery.nextAttempt'
                   ) | translate
                 }}</span
-                ><small test-id="analysis-retry-deadline">{{ retryWait() }}</small>
-                @if (retryAt()) {
+                ><small test-id="analysis-retry-deadline">{{ presenter.retryWait() }}</small>
+                @if (presenter.retryAt()) {
                   <mosaik-button
                     test-id="cancel-analysis-retry"
                     icon="close"
@@ -69,43 +71,43 @@
                     appearance="plain"
                     [attr.aria-label]="'loc.resonanz.recovery.cancelRetry' | translate"
                     [attr.title]="'loc.resonanz.recovery.cancelRetry' | translate"
-                    [disabled]="presenter.mutating()"
-                    (click)="presenter.cancelAnalysisRetry()"
+                    [disabled]="presenter.page.mutating()"
+                    [presenterCommand]="{ click: presenter.cancelAnalysisRetryCommand }"
                   />
                 }
               </div>
             </div>
           }
-          @if (error()) {
-            @if (technicalError()) {
+          @if (presenter.error()) {
+            @if (presenter.technicalError()) {
               <details class="error">
                 <summary>{{ 'loc.resonanz.processing.technicalDetails' | translate }}</summary>
-                <p>{{ error() | message }}</p>
+                <p>{{ presenter.error() | message }}</p>
               </details>
             } @else {
-              <p class="error" role="status">{{ error() | message }}</p>
+              <p class="error" role="status">{{ presenter.error() | message }}</p>
             }
           }
-          @if (stage() === 'analysis' && !running() && !settled()) {
+          @if (presenter.stage() === 'analysis' && !presenter.running() && !presenter.settled()) {
             <div class="account-action" test-id="processing-account-action">
               <span>{{ 'loc.resonanz.recovery.signInHint' | translate }}</span>
               <div>
-                <span>{{ assistant() }}</span><mosaik-button
+                <span>{{ presenter.assistant() }}</span><mosaik-button
                   icon="copy"
                   appearance="plain"
                   [attr.aria-label]="'loc.resonanz.recovery.copyDiagnostics' | translate"
-                  (click)="copyDiagnostics()"
+                  [presenterCommand]="{ click: presenter.copyDiagnosticsCommand }"
                 />
               </div>
             </div>
           }
           <div class="actions">
-            @if (settled()) {
+            @if (presenter.settled()) {
               <mosaik-button
                 test-id="open-processing-result"
                 [label]="'loc.resonanz.session.analysis' | translate"
                 appearance="solid"
-                (click)="presenter.selectTab('analysis')"
+                [presenterCommand]="{ click: presenter.openAnalysisCommand }"
               />
             } @else {
               <mosaik-button
@@ -113,12 +115,12 @@
                 [label]="'loc.resonanz.common.retry' | translate"
                 icon="refresh"
                 appearance="solid"
-                [disabled]="presenter.running() || presenter.mutating()"
-                (click)="retry()"
+                [disabled]="presenter.page.running() || presenter.page.mutating()"
+                [presenterCommand]="{ click: presenter.retryCommand }"
               /><mosaik-button
                 routerLink="/settings"
                 [label]="
-                  (stage() === 'analysis'
+                  (presenter.stage() === 'analysis'
                     ? 'loc.resonanz.auth.connect'
                     : 'loc.resonanz.onboarding.openSettings'
                   ) | translate
@@ -126,7 +128,7 @@
                 icon="open"
                 appearance="outline"
               />
-              @if (stage() === 'analysis') {
+              @if (presenter.stage() === 'analysis') {
                 <mosaik-button
                   test-id="processing-change-assistant"
                   routerLink="/settings"
@@ -136,7 +138,7 @@
               }
             }
           </div>
-          @if (stage() === 'analysis' && !settled()) {
+          @if (presenter.stage() === 'analysis' && !presenter.settled()) {
             <p class="caption">{{ 'loc.resonanz.recovery.explicitAccount' | translate }}</p>
           } @else if (session.audioAvailable) {
             <p class="caption">{{ 'loc.resonanz.processing.recordingSaved' | translate }}</p>
@@ -147,8 +149,8 @@
           <div class="available-actions">
             <button
               class="available-action"
-              [disabled]="!session.audioAvailable || presenter.capturing()"
-              (click)="presenter.togglePlayback()"
+              [disabled]="!session.audioAvailable || presenter.page.capturing()"
+              [presenterCommand]="{ click: presenter.togglePlaybackCommand }"
             >
               <mosaik-icon icon="play" /><strong>{{
                 'loc.resonanz.session.listenRecording' | translate
@@ -167,8 +169,8 @@
             </button>
             <button
               class="available-action"
-              [disabled]="!presenter.hasTranscript()"
-              (click)="presenter.copyTranscript()"
+              [disabled]="!presenter.page.hasTranscript()"
+              [presenterCommand]="{ click: presenter.copyTranscriptCommand }"
             >
               <mosaik-icon icon="copy" /><strong>{{
                 'loc.resonanz.recovery.copyTranscript' | translate
@@ -183,15 +185,15 @@
       slot="end"
       #transcript
       class="transcript"
-      [entries]="presenter.transcriptEntries()"
-      [query]="presenter.transcriptSearch()"
-      (queryChange)="presenter.setTranscriptSearch($event)"
-      [metadata]="presenter.transcriptMetadata()"
+      [entries]="presenter.page.transcriptEntries()"
+      [query]="presenter.page.transcriptSearch()"
+      (queryChange)="presenter.setTranscriptSearchCommand.execute($event)"
+      [metadata]="presenter.page.transcriptMetadata()"
       [transcription]="session.pipeline?.transcription"
-      [selectedId]="presenter.selectedEvidence()?.segmentId ?? null"
+      [selectedId]="presenter.page.selectedEvidence()?.segmentId ?? null"
       [showTools]="false"
       [keepSearchContext]="true"
-      (selected)="presenter.selectTranscript($event)"
+      (selected)="presenter.selectTranscriptCommand.execute($event)"
     />
   </mosaik-split>
 }

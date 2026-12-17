@@ -1,10 +1,10 @@
 import { Directive, inject } from '@angular/core';
-import { CapturePresenter } from '../../presenters/CapturePresenter';
+import { CaptureStore } from '../../services/CaptureStore';
 
 /** Preserves text editing's undo while an acknowledged capture marker is visible. */
 @Directive({ selector: '[resonanzCaptureUndo]', host: { '(window:keydown)': 'keydown($event)' } })
 export class CaptureUndoDirective {
-  private readonly _capture = inject(CapturePresenter);
+  private readonly _capture = inject(CaptureStore);
   protected keydown(event: KeyboardEvent): void {
     if (
       event.defaultPrevented ||

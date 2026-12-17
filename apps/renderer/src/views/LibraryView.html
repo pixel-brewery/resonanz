@@ -19,11 +19,10 @@
     [toolbarSubtitle]="
       presenter.view() === 'landscape'
         ? presenter.weekCaption()
-        : intl.t(
-            'loc.resonanz.library.total',
-            presenter.library.sessions().length,
-            intl.durationLabel(presenter.totalDuration())
-          )
+        : ('loc.resonanz.library.total'
+          | translate
+            : presenter.library.sessions().length
+            : (presenter.totalDuration() | durationLabel))
     "
   >
     @if (presenter.view() === 'landscape') {
@@ -36,28 +35,28 @@
           icon="chevronLeft"
           appearance="plain"
           [attr.aria-label]="'loc.resonanz.landscape.previous' | translate"
-          (click)="presenter.weekOffset.set(presenter.weekOffset() - 1)"
+          [presenterCommand]="{ click: presenter.previousWeekCommand }"
         />
         <mosaik-button
           size="small"
           [label]="'loc.resonanz.common.today' | translate"
           appearance="plain"
           [disabled]="presenter.weekOffset() === 0"
-          (click)="presenter.weekOffset.set(0)"
+          [presenterCommand]="{ click: presenter.currentWeekCommand }"
         />
         <mosaik-button
           size="small"
           icon="chevronRight"
           appearance="plain"
           [attr.aria-label]="'loc.resonanz.landscape.next' | translate"
-          (click)="presenter.weekOffset.set(presenter.weekOffset() + 1)"
+          [presenterCommand]="{ click: presenter.nextWeekCommand }"
         />
       </nav>
     }
     <resonanz-segmented-tabs
-      [tabs]="viewTabs"
+      [tabs]="presenter.viewTabs"
       [value]="presenter.view()"
-      (valueChange)="presenter.view.set($event)"
+      (valueChange)="presenter.selectViewCommand.execute($event)"
       [label]="'loc.resonanz.library.viewLabel' | translate"
     /><mosaik-searchbox
       class="library-search"
@@ -70,7 +69,7 @@
       icon="import"
       appearance="plain"
       [attr.aria-label]="'loc.resonanz.library.import' | translate"
-      (click)="presenter.shell.importSession()"
+      [presenterCommand]="{ click: presenter.importSessionCommand }"
     />
   </ng-template>
   @if (presenter.collection()) {
@@ -79,12 +78,12 @@
         test-id="rename-collection"
         [label]="'loc.resonanz.session.rename' | translate"
         appearance="plain"
-        (click)="presenter.beginRename()"
+        [presenterCommand]="{ click: presenter.beginRenameCommand }"
       /><mosaik-button
         test-id="delete-collection"
         [label]="'loc.resonanz.nav.removeCollection' | translate"
         appearance="plain"
-        (click)="presenter.confirmCollectionDeletion.set(true)"
+        [presenterCommand]="{ click: presenter.requestCollectionDeletionCommand }"
       />
     </div>
   }
@@ -98,7 +97,7 @@
         test-id="save-collection-name"
         [label]="'loc.resonanz.common.save' | translate"
         [disabled]="presenter.collectionForm().invalid() || presenter.mutating()"
-        (click)="presenter.renameCollection()"
+        [presenterCommand]="{ click: presenter.renameCollectionCommand }"
       />
     </div>
   }
@@ -108,11 +107,11 @@
         test-id="confirm-delete-collection"
         [label]="'loc.resonanz.common.remove' | translate"
         variant="danger"
-        (click)="presenter.deleteCollection()"
+        [presenterCommand]="{ click: presenter.deleteCollectionCommand }"
       /><mosaik-button
         [label]="'loc.resonanz.common.cancel' | translate"
         appearance="plain"
-        (click)="presenter.confirmCollectionDeletion.set(false)"
+        [presenterCommand]="{ click: presenter.cancelCollectionDeletionCommand }"
       />
     </div>
   }
@@ -129,12 +128,12 @@
           [label]="'loc.resonanz.capture.start' | translate"
           icon="mic"
           appearance="solid"
-          (click)="presenter.shell.openCapture()"
+          [presenterCommand]="{ click: presenter.openCaptureCommand }"
         /><mosaik-button
           test-id="new-conversation"
           [label]="'loc.resonanz.capture.startLive' | translate"
           appearance="outline"
-          (click)="presenter.capture.startLive()"
+          [presenterCommand]="{ click: presenter.startLiveCommand }"
         />
       </div>
     </div>
@@ -145,14 +144,14 @@
         [week]="presenter.week()"
         [threads]="presenter.topicThreads()"
         [selectedThreadId]="presenter.selectedThreadId()"
-        (itemSelected)="presenter.open($event.id)"
+        (itemSelected)="presenter.openCommand.execute({ id: $event.id })"
       />
       <resonanz-topic-threads
         [threads]="presenter.topicThreads()"
         [selectedId]="presenter.selectedThreadId()"
         [description]="presenter.threadDescription()"
-        (threadSelected)="presenter.selectedThreadId.set($event)"
-        (pointSelected)="presenter.openPoint($event.itemId, $event.atMs)"
+        (threadSelected)="presenter.selectThreadCommand.execute($event)"
+        (pointSelected)="presenter.openPointCommand.execute($event)"
       />
     </div>
   } @else {
@@ -174,12 +173,13 @@
     >
       <section slot="start" class="session-list-pane">
         <div class="filters" [attr.aria-label]="'loc.resonanz.library.filter' | translate">
-          @for (filter of filters; track filter.id) {
+          @for (filter of presenter.filters; track filter.id) {
             <button
               [attr.test-id]="'filter-' + filter.id"
               [class.active]="presenter.filter() === filter.id"
               [attr.aria-pressed]="presenter.filter() === filter.id"
-              (click)="presenter.filter.set(filter.id)"
+              [presenterCommand]="{ click: presenter.selectFilterCommand }"
+              [presenterCommandParameter]="filter.id"
             >
               {{ filter.label | message }}
             </button>
@@ -206,13 +206,14 @@
                         class="session-open"
                         [attr.test-id]="'session-row-' + session.id"
                         [attr.aria-label]="
-                          intl.t('loc.resonanz.library.openSession', session.title)
+                          'loc.resonanz.library.openSession' | translate: session.title
                         "
                         appearance="plain"
                         variant="neutral"
                         fit="width"
-                        (focusin)="presenter.select(session.id)"
-                        (click)="presenter.open(session.id)"
+                        (focusin)="presenter.selectCommand.execute(session.id)"
+                        [presenterCommand]="{ click: presenter.openCommand }"
+                        [presenterCommandParameter]="{ id: session.id }"
                       >
                         <span slot="label" class="session-row-content">
                           <resonanz-waveform
@@ -224,7 +225,7 @@
                           />
                           <span class="row-text">
                             <strong>{{ session.title }}</strong><span class="caption"
-                              >{{ session.createdAt | date: 'HH:mm' : undefined : intl.locale() }} ·
+                              >{{ session.createdAt | localeDate: 'HH:mm' }} ·
                               {{
                                 session.kind === 'conversation'
                                   ? ('loc.resonanz.capture.live' | translate)
@@ -233,10 +234,8 @@
                               @if (session.insightCounts?.decisions) {
                                 ·
                                 {{
-                                  intl.t(
-                                    'loc.resonanz.marker.decisionCount',
-                                    session.insightCounts.decisions
-                                  )
+                                  'loc.resonanz.marker.decisionCount'
+                                    | translate: session.insightCounts.decisions
                                 }}
                               }
                             </span>
@@ -266,12 +265,13 @@
                         </span>
                       </mosaik-button>
                       <mosaik-toggle-button
-                        #favorite
                         class="row-star"
                         [class.is-favorite]="session.starred"
                         [attr.test-id]="'star-' + session.id"
                         [icon]="session.starred ? 'starFilled' : 'star'"
                         [isChecked]="session.starred"
+                        [resonanzToggleSync]="session.starred"
+                        [toggleSyncPending]="presenter.mutating()"
                         [attr.inert]="presenter.mutating() ? '' : null"
                         appearance="plain"
                         variant="neutral"
@@ -281,7 +281,9 @@
                             ? ('loc.resonanz.nav.removeFavorite' | translate)
                             : ('loc.resonanz.nav.addFavorite' | translate)
                         "
-                        (click)="$event.stopPropagation(); toggleFavorite(favorite, session)"
+                        [presenterCommand]="{ click: presenter.toggleFavoriteCommand }"
+                        [presenterCommandParameter]="session"
+                        [presenterCommandPreventDefault]="false"
                       />
                     </article>
                   }
@@ -300,14 +302,14 @@
           >
             <h2>{{ selected.title }}</h2>
             <p class="preview-meta">
-              {{ selected.createdAt | date: 'EEEE, dd. MMMM, HH:mm' : undefined : intl.locale() }} ·
+              {{ selected.createdAt | localeDate: 'EEEE, dd. MMMM, HH:mm' }} ·
               {{ selected.durationMs | duration }} ·
               {{
                 selected.kind === 'conversation'
                   ? ('loc.resonanz.capture.live' | translate)
                   : ('loc.resonanz.capture.microphone' | translate)
               }}
-              · {{ intl.languageName(presenter.library.settings().locale) }}
+              · {{ presenter.library.settings().locale | languageName }}
             </p>
             <div class="preview-content" test-id="preview-content">
               <div class="preview-wave outline-card">
@@ -351,7 +353,9 @@
                   variant="warning"
                   appearance="soft"
                   icon="warning"
-                  [header]="intl.t('loc.resonanz.library.waitingFor', presenter.previewAssistant())"
+                  [header]="
+                    'loc.resonanz.library.waitingFor' | translate: presenter.previewAssistant()
+                  "
                   [content]="'loc.resonanz.library.waitingDescription' | translate"
                 />
               } @else if (
@@ -388,11 +392,18 @@
                       @for (task of presenter.myTasks(); track task.id) {
                         <resonanz-task-row
                           [label]="task.text"
-                          [secondary]="task.due ? intl.dueLabel(task.due) : ''"
+                          [secondary]="task.due ? (task.due | dueLabel) : ''"
                           [completed]="task.completed ?? false"
                           [disabled]="presenter.mutating()"
-                          (completedChange)="presenter.setTaskCompleted(task.id, $event)"
-                          (selected)="presenter.open(selected.id, 'analysis')"
+                          (completedChange)="
+                            presenter.setTaskCompletedCommand.execute({
+                              taskId: task.id,
+                              completed: $event,
+                            })
+                          "
+                          (selected)="
+                            presenter.openCommand.execute({ id: selected.id, tab: 'analysis' })
+                          "
                         />
                       }
                     </div>
@@ -418,12 +429,14 @@
                   [label]="'loc.resonanz.library.details' | translate"
                   appearance="solid"
                   fit="width"
-                  (click)="presenter.open(selected.id, 'processing')"
+                  [presenterCommand]="{ click: presenter.openCommand }"
+                  [presenterCommandParameter]="{ id: selected.id, tab: 'processing' }"
                 /><mosaik-button
                   [label]="'loc.resonanz.library.readTranscript' | translate"
                   appearance="outline"
                   fit="width"
-                  (click)="presenter.open(selected.id, 'analysis')"
+                  [presenterCommand]="{ click: presenter.openCommand }"
+                  [presenterCommandParameter]="{ id: selected.id, tab: 'analysis' }"
                 />
               </div>
             } @else if (
@@ -436,7 +449,8 @@
                 appearance="solid"
                 fit="width"
                 [disabled]="!selected.audioAvailable || presenter.mutating()"
-                (click)="presenter.retryTranscription(selected.id)"
+                [presenterCommand]="{ click: presenter.retryTranscriptionCommand }"
+                [presenterCommandParameter]="selected.id"
               />
             } @else if (
               presenter.previewState() === 'ready' ||
@@ -450,12 +464,14 @@
                   test-id="preview-open"
                   appearance="solid"
                   fit="width"
-                  (click)="presenter.open(selected.id)"
+                  [presenterCommand]="{ click: presenter.openCommand }"
+                  [presenterCommandParameter]="{ id: selected.id }"
                 /><mosaik-button
                   [label]="'loc.resonanz.question.questions' | translate"
                   appearance="outline"
                   fit="width"
-                  (click)="presenter.open(selected.id, 'questions')"
+                  [presenterCommand]="{ click: presenter.openCommand }"
+                  [presenterCommandParameter]="{ id: selected.id, tab: 'questions' }"
                 /><mosaik-button
                   [label]="'loc.resonanz.nav.voice' | translate"
                   appearance="outline"
@@ -469,14 +485,15 @@
                 [label]="'loc.resonanz.session.rename' | translate"
                 icon="edit"
                 appearance="plain"
-                (click)="presenter.open(selected.id, 'ring', true)"
+                [presenterCommand]="{ click: presenter.openCommand }"
+                [presenterCommandParameter]="{ id: selected.id, tab: 'ring', edit: true }"
               /><mosaik-button
                 [label]="'loc.resonanz.common.delete' | translate"
                 icon="trash"
                 appearance="plain"
                 variant="danger"
                 [disabled]="selected.status === 'recording' || selected.status === 'paused'"
-                (click)="presenter.deleting.set(true)"
+                [presenterCommand]="{ click: presenter.requestDeletionCommand }"
               />
             </div>
           </aside>
@@ -485,15 +502,3 @@
     </mosaik-split>
   }
 </div>
-@if (presenter.deleting() && presenter.selected(); as selected) {
-  <resonanz-delete-dialog
-    [title]="selected.title"
-    [durationMs]="selected.durationMs"
-    [audioBytes]="selected.audioBytes"
-    [audioAvailable]="selected.audioAvailable"
-    [details]="presenter.deletionDetails()"
-    [busy]="presenter.mutating()"
-    (cancelled)="presenter.deleting.set(false)"
-    (confirmed)="presenter.deleteSelected()"
-  />
-}

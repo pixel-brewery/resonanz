@@ -1,30 +1,29 @@
 // #region Imports
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { form, maxLength, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
-import { LibraryStore } from '../services/LibraryStore';
-import { CapturePresenter } from './CapturePresenter';
-import { DesktopApi } from '../services/DesktopApi';
+import { LibraryStore } from './LibraryStore';
+import { CaptureStore } from './CaptureStore';
+import { DesktopApi } from './DesktopApi';
 import type { ResponsePayload, RequestPayload } from '@resonanz/contracts';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { sessionProcessingActivities } from './sessionProcessing';
+import { sessionProcessingActivities } from '../presenters/sessionProcessing';
 // #endregion
 
-/** Owns shell commands while views remain declarative Mosaik composition. */
+/**
+ * Owns the application-wide shell state: window surface, capture panel, native tray projection,
+ * assistant status and cross-surface navigation. View presenters expose it to their templates.
+ */
 @Injectable({ providedIn: 'root' })
-export class ShellPresenter {
+export class ShellStore {
   private readonly _router = inject(Router);
   private readonly _url = toSignal(this._router.events.pipe(map(() => this._router.url)), {
     initialValue: this._router.url,
   });
   private readonly _api = inject(DesktopApi);
   private _statusVersion = 0;
-  private readonly _collectionModel = signal({ name: '' });
   public readonly library = inject(LibraryStore);
-  public readonly capture = inject(CapturePresenter);
-  public readonly creatingCollection = signal(false);
-  public readonly savingCollection = signal(false);
+  public readonly capture = inject(CaptureStore);
   public readonly capturePanelOpen = signal(false);
   public readonly nativeTray = signal(false);
   public readonly focusMode = computed(() =>
@@ -85,10 +84,6 @@ export class ShellPresenter {
         void this.refreshAssistant();
     });
   }
-  public readonly collectionForm = form(this._collectionModel, (schema) => {
-    required(schema.name);
-    maxLength(schema.name, 80);
-  });
 
   /** Loads the desktop projection when the shell mounts. */
   public async initialize(): Promise<void> {
@@ -147,21 +142,6 @@ export class ShellPresenter {
     this.nativeTray.set(false);
     await this._api.request('window.show', {});
     await this._router.navigate(['/settings']);
-  }
-
-  /** Creates a named collection once, then opens it. */
-  public async createCollection(): Promise<void> {
-    if (this.collectionForm().invalid() || this.savingCollection()) return;
-    this.savingCollection.set(true);
-    try {
-      await this.library.createCollection(this._collectionModel().name);
-      this._collectionModel.set({ name: '' });
-      this.creatingCollection.set(false);
-    } catch (error) {
-      this.library.report(error);
-    } finally {
-      this.savingCollection.set(false);
-    }
   }
 
   /** Imports a selected recording/session through the native file picker. */

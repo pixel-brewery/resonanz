@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+// #region Imports
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TypographyDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/directives';
 import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular/runtime';
 import { ButtonComponent } from '@pixel-brewery/mosaik-elements-angular/components/button';
@@ -6,15 +7,19 @@ import { CardComponent } from '@pixel-brewery/mosaik-elements-angular/components
 import { PasswordBoxComponent } from '@pixel-brewery/mosaik-elements-angular/components/password-box';
 import { TextComponent } from '@pixel-brewery/mosaik-elements-angular/components/text';
 import { TextBoxComponent } from '@pixel-brewery/mosaik-elements-angular/components/text-box';
+import { CommandDirective, View, provideViewPresenter } from '@pixel-brewery/presenter-angular';
 import { MessagePipe } from '../pipes/MessagePipe';
 import { TranslatePipe } from '../pipes/TranslatePipe';
-import { SettingsPresenter } from '../presenters/SettingsPresenter';
+import { AssistantLoginViewPresenter } from '../presenters/AssistantLoginViewPresenter';
+// #endregion
 
 /** Shared account challenge view for Settings and setup; its parent owns the native operation. */
 @Component({
   selector: 'resonanz-assistant-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideViewPresenter(AssistantLoginViewPresenter)],
   imports: [
+    CommandDirective,
     MessagePipe,
     TranslatePipe,
     FormFieldDirective,
@@ -28,6 +33,4 @@ import { SettingsPresenter } from '../presenters/SettingsPresenter';
   templateUrl: './AssistantLoginView.html',
   styleUrl: './AssistantLoginView.scss',
 })
-export class AssistantLoginView {
-  protected readonly presenter = inject(SettingsPresenter);
-}
+export class AssistantLoginView extends View<AssistantLoginViewPresenter> {}

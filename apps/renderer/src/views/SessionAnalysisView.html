@@ -1,47 +1,47 @@
-@if (presenter.session(); as session) {
+@if (presenter.page.session(); as session) {
   <div class="playback-band" test-id="recording-player">
     <div class="playback-controls">
       <button
         [attr.aria-label]="'loc.resonanz.session.back15' | translate"
-        (click)="presenter.seek(presenter.positionMs() - 15000)"
+        [presenterCommand]="{ click: presenter.back15Command }"
       >
         −15</button
       ><button
         class="round-play"
         test-id="play-recording"
-        [disabled]="!session.audioAvailable || presenter.capturing()"
+        [disabled]="!session.audioAvailable || presenter.page.capturing()"
         [attr.aria-label]="
-          presenter.playingHere()
+          presenter.page.playingHere()
             ? ('loc.resonanz.common.pause' | translate)
             : ('loc.resonanz.session.listen' | translate)
         "
-        (click)="presenter.togglePlayback()"
+        [presenterCommand]="{ click: presenter.togglePlaybackCommand }"
       >
-        {{ presenter.playingHere() ? 'Ⅱ' : '▶' }}</button
+        {{ presenter.page.playingHere() ? 'Ⅱ' : '▶' }}</button
       ><button
         [attr.aria-label]="'loc.resonanz.session.forward15' | translate"
-        (click)="presenter.seek(presenter.positionMs() + 15000)"
+        [presenterCommand]="{ click: presenter.forward15Command }"
       >
         +15
       </button>
     </div>
     <div class="playback-wave">
       <resonanz-waveform
-        [values]="presenter.waveform()"
-        [markers]="presenter.markers()"
+        [values]="presenter.page.waveform()"
+        [markers]="presenter.page.markers()"
         [durationMs]="session.durationMs"
-        [positionMs]="presenter.positionMs()"
-        [selectedMarkerId]="presenter.selectedMarkerId()"
+        [positionMs]="presenter.page.positionMs()"
+        [selectedMarkerId]="presenter.page.selectedMarkerId()"
         [count]="96"
         [interactive]="true"
-        (seek)="presenter.seek($event)"
-        (markerSelected)="presenter.selectMarker($event)"
+        (seek)="presenter.seekCommand.execute($event)"
+        (markerSelected)="presenter.selectMarkerCommand.execute($event)"
       />
       <div class="playback-caption">
         <span test-id="playback-position"
-          ><strong>{{ presenter.positionMs() | duration }}</strong
+          ><strong>{{ presenter.page.positionMs() | duration }}</strong
           ><span>{{
-            intl.t('loc.resonanz.session.totalDuration', session.durationMs | duration)
+            'loc.resonanz.session.totalDuration' | translate: (session.durationMs | duration)
           }}</span></span
         ><resonanz-marker-legend [includeUser]="true" />
       </div>
@@ -75,14 +75,16 @@
             icon="sparkle"
             appearance="plain"
             [disabled]="
-              !presenter.hasTranscript() || presenter.running() || presenter.editingTranscript()
+              !presenter.page.hasTranscript() ||
+              presenter.page.running() ||
+              presenter.page.editingTranscript()
             "
-            (click)="presenter.analyze()"
+            [presenterCommand]="{ click: presenter.analyzeCommand }"
           />
         }
       </div>
       <div class="analysis-content">
-        @if (presenter.runKind() === 'analysis' && presenter.pendingRunId()) {
+        @if (presenter.page.runKind() === 'analysis' && presenter.page.pendingRunId()) {
           <p class="working" role="status">
             {{ 'loc.resonanz.session.analysisLoading' | translate }}
           </p>
@@ -93,50 +95,47 @@
               @for (evidence of claim.evidence; track evidence.segmentId) {
                 <resonanz-evidence-chip
                   [atMs]="evidence.atMs"
-                  [marked]="presenter.isUserMarked(claim)"
-                  [selected]="presenter.selectedEvidence()?.segmentId === evidence.segmentId"
-                  (selectedChange)="presenter.selectEvidence(evidence)"
+                  [marked]="presenter.page.isUserMarked(claim)"
+                  [selected]="presenter.page.selectedEvidence()?.segmentId === evidence.segmentId"
+                  (selectedChange)="presenter.selectEvidenceCommand.execute(evidence)"
                 />
               }
             }
           </p>
-          @for (section of sections; track section.key) {
+          @for (section of presenter.sections; track section.key) {
             <section class="insight-section">
               <h2>
                 <resonanz-marker [kind]="section.kind" />{{ section.label | message
                 }}<span>{{
-                  section.key === 'tasks' && presenter.myTaskCount()
-                    ? intl.t(
-                        'loc.resonanz.session.taskCounts',
-                        analysis.tasks.length,
-                        presenter.myTaskCount()
-                      )
+                  section.key === 'tasks' && presenter.page.myTaskCount()
+                    ? ('loc.resonanz.session.taskCounts'
+                      | translate: analysis.tasks.length : presenter.page.myTaskCount())
                     : analysis[section.key].length
                 }}</span>
               </h2>
               <div class="insight-list outline-card">
                 @for (claim of analysis[section.key]; track claim.id) {
-                  <article [class.selected]="presenter.selectedClaim()?.id === claim.id">
+                  <article [class.selected]="presenter.page.selectedClaim()?.id === claim.id">
                     <div>
                       <p>{{ claim.text }}</p>
                       @if (section.key === 'tasks') {
                         <div class="task-meta">
-                          @if (presenter.isMine(claim)) {
+                          @if (presenter.page.isMine(claim)) {
                             <span class="for-me">{{
                               'loc.resonanz.marker.forYou' | translate
                             }}</span>
                             @if (claim.due) {
-                              <span>{{ intl.dueLabel(claim.due) }}</span>
+                              <span>{{ claim.due | dueLabel }}</span>
                             }
                           } @else {
                             <span
                               >{{ claim.assignee ?? ('loc.resonanz.marker.unassigned' | translate)
-                              }}{{ claim.due ? ' · ' + intl.dueLabel(claim.due) : '' }}</span
+                              }}{{ claim.due ? ' · ' + (claim.due | dueLabel) : '' }}</span
                             >
                           }
                         </div>
                       }
-                      @if (section.key !== 'tasks' && presenter.isMarkedDuringCapture(claim)) {
+                      @if (section.key !== 'tasks' && presenter.page.isMarkedDuringCapture(claim)) {
                         <span class="marked-caption caption">{{
                           'loc.resonanz.session.markedDuringCapture' | translate
                         }}</span>
@@ -149,11 +148,11 @@
                       @for (evidence of claim.evidence; track evidence.segmentId) {
                         <resonanz-evidence-chip
                           [atMs]="evidence.atMs"
-                          [marked]="presenter.isUserMarked(claim)"
+                          [marked]="presenter.page.isUserMarked(claim)"
                           [selected]="
-                            presenter.selectedEvidence()?.segmentId === evidence.segmentId
+                            presenter.page.selectedEvidence()?.segmentId === evidence.segmentId
                           "
-                          (selectedChange)="presenter.selectEvidence(evidence)"
+                          (selectedChange)="presenter.selectEvidenceCommand.execute(evidence)"
                         />
                       }
                     </div>
@@ -184,8 +183,9 @@
             [label]="'loc.resonanz.session.read' | translate"
             icon="speaker"
             appearance="plain"
-            [disabled]="!presenter.speech.isSupported() || presenter.capture.active()"
-            (click)="presenter.speak(session.summary)"
+            [disabled]="!presenter.page.speech.isSupported() || presenter.page.capture.active()"
+            [presenterCommand]="{ click: presenter.speakCommand }"
+            [presenterCommandParameter]="session.summary"
           />
         }
       </div>
@@ -194,32 +194,32 @@
       slot="end"
       class="transcript-pane"
       test-id="transcript-panel"
-      [entries]="presenter.transcriptEntries()"
-      [query]="presenter.transcriptSearch()"
-      (queryChange)="presenter.setTranscriptSearch($event)"
-      [metadata]="presenter.transcriptMetadata()"
-      [selectedId]="presenter.selectedEvidence()?.segmentId ?? null"
-      [editing]="presenter.editingTranscript()"
+      [entries]="presenter.page.transcriptEntries()"
+      [query]="presenter.page.transcriptSearch()"
+      (queryChange)="presenter.setTranscriptSearchCommand.execute($event)"
+      [metadata]="presenter.page.transcriptMetadata()"
+      [selectedId]="presenter.page.selectedEvidence()?.segmentId ?? null"
+      [editing]="presenter.page.editingTranscript()"
       [transcription]="session.pipeline?.transcription"
-      [canEdit]="!presenter.capturing() && !presenter.running()"
+      [canEdit]="!presenter.page.capturing() && !presenter.page.running()"
       [canTranscribe]="
         session.audioAvailable &&
-        !presenter.capturing() &&
-        !presenter.mutating() &&
-        !presenter.running()
+        !presenter.page.capturing() &&
+        !presenter.page.mutating() &&
+        !presenter.page.running()
       "
-      (selected)="presenter.selectTranscript($event)"
-      (editRequested)="presenter.beginTranscriptEdit()"
-      (transcribeRequested)="presenter.transcribe()"
+      (selected)="presenter.selectTranscriptCommand.execute($event)"
+      (editRequested)="presenter.beginTranscriptEditCommand.execute()"
+      (transcribeRequested)="presenter.transcribeCommand.execute()"
     >
-      @if (presenter.editingTranscript()) {
+      @if (presenter.page.editingTranscript()) {
         <div class="transcript-editor" test-id="transcript-editor">
           @for (
-            segment of presenter.transcriptDraft().segments;
+            segment of presenter.page.transcriptDraft().segments;
             track segment.id;
             let index = $index
           ) {
-            @if (presenter.transcriptForm.segments[index]; as segmentForm) {
+            @if (presenter.page.transcriptForm.segments[index]; as segmentForm) {
               <mosaik-textbox
                 [label]="
                   segment.speaker === 'assistant'
@@ -237,12 +237,12 @@
             <mosaik-button
               test-id="save-transcript"
               [label]="'loc.resonanz.common.save' | translate"
-              [disabled]="presenter.mutating()"
-              (click)="presenter.saveTranscript()"
+              [disabled]="presenter.page.mutating()"
+              [presenterCommand]="{ click: presenter.saveTranscriptCommand }"
             /><mosaik-button
               [label]="'loc.resonanz.common.cancel' | translate"
               appearance="plain"
-              (click)="presenter.editingTranscript.set(false)"
+              [presenterCommand]="{ click: presenter.cancelTranscriptEditCommand }"
             />
           </div>
         </div>

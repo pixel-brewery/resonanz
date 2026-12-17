@@ -1,12 +1,19 @@
-import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
+// #region Imports
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ViewPresenter, command } from '@pixel-brewery/presenter-angular';
 import type { ITranscriptEvidence } from '@resonanz/contracts';
 import { DesktopApi } from '../services/DesktopApi';
 import { TranslateFacade } from '../services/TranslateFacade';
-import { SessionPresenter } from './SessionPresenter';
-import { CapturePresenter } from './CapturePresenter';
+import { SessionViewPresenter } from './SessionViewPresenter';
+import { CaptureStore } from '../services/CaptureStore';
 import { AudioCaptureLease } from '../audio/AudioCaptureLease';
-import type { ITimelineRange } from '../components/visualization/VisualizationModels';
+import type {
+  ITimelineChapter,
+  ITimelineMarker,
+  ITimelineRange,
+} from '../components/visualization/VisualizationModels';
+// #endregion
 
 interface IQuestionDictation {
   readonly request: { readonly sessionId: string; readonly operationId: string };
@@ -20,9 +27,12 @@ const suggestionKeys = [
   'loc.resonanz.question.pressRelease',
 ] as const;
 
-/** Session-scoped dictation uses native recognition without editing the source transcript. */
+/**
+ * Presents the voice screen. Session-scoped dictation uses native recognition without editing the
+ * source transcript; without a session the microphone drives the live conversation.
+ */
 @Injectable()
-export class VoicePresenter {
+export class VoiceViewPresenter extends ViewPresenter {
   private readonly _api = inject(DesktopApi);
   private readonly _intl = inject(TranslateFacade);
   private readonly _lease = inject(AudioCaptureLease);
@@ -34,8 +44,8 @@ export class VoicePresenter {
   private readonly _closingCount = signal(0);
   private readonly _answerRunId = signal<string | null>(null);
   private readonly _askedTexts = signal<readonly string[]>([]);
-  public readonly session = inject(SessionPresenter);
-  public readonly capture = inject(CapturePresenter);
+  public readonly session = inject(SessionViewPresenter);
+  public readonly capture = inject(CaptureStore);
   public readonly listening = signal(false);
   public readonly starting = signal(false);
   public readonly draft = signal('');
@@ -202,8 +212,23 @@ export class VoicePresenter {
   public readonly shortcut = computed(() =>
     this.session.library.capabilities()?.platform === 'darwin' ? '⌥⌘Space' : 'Ctrl+Alt+Space',
   );
+  public readonly selectChapterCommand = command<ITimelineChapter>(
+    (chapter) => void this.session.selectChapter(chapter),
+  );
+  public readonly selectMarkerCommand = command<ITimelineMarker>(
+    (marker) => void this.session.selectMarker(marker),
+  );
+  /** Asks a suggested question; its gate mirrors the suggestion chips' disabled state. */
+  public readonly askCommand = command<string>((text) => void this.ask(text), this.canAsk);
+  public readonly playOriginalCommand = command<void>(() => void this.playOriginal());
+  public readonly microphoneCommand = command<void>(() => void this.microphone());
+  public readonly saveNoteCommand = command<void>(() => void this.saveNote());
+  public readonly interruptCommand = command<void>(() => void this.capture.interrupt());
+  public readonly muteMicrophoneCommand = command<void>(() => void this.capture.muteMicrophone());
+  public readonly stopCaptureCommand = command<void>(() => void this.capture.stop());
 
   public constructor() {
+    super();
     this.session.library.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event.type === 'ui.command' && event.command === 'voice.open') {
         void this.microphone();
@@ -240,11 +265,14 @@ export class VoicePresenter {
         void this.session.speak(answer.text);
       }
     });
-    inject(DestroyRef).onDestroy(() => {
-      this._destroyed = true;
-      this._speakAfterRun = null;
-      void this.stopDictation();
-    });
+  }
+
+  /** Ends the mounted dictation and forgets a pending spoken answer when the View closes. */
+  public override dispose(): void {
+    this._destroyed = true;
+    this._speakAfterRun = null;
+    void this.stopDictation();
+    super.dispose();
   }
 
   /** Toggles only the currently mounted voice operation or the existing live conversation. */
