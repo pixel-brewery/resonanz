@@ -104,7 +104,7 @@
     "@pixel-brewery/mosaik-elements-foundation": "0.1.261",
     "@pixel-brewery/mosaik-icons": "0.1.261",
     "@pixel-brewery/mosaik-themes": "0.1.261",
-    "@pixel-brewery/presenter-angular": "0.1.2",
+    "@pixel-brewery/presenter-angular": "0.1.4",
     "@pixel-brewery/synapse-auth": "0.0.3",
     "@pixel-brewery/synapse-core": "0.0.28",
     "@pixel-brewery/synapse-provider-claude": "0.0.3",
