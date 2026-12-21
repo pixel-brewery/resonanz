@@ -4511,35 +4511,35 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/presenter-angular@npm:0.1.2":
-  version: 0.1.2
-  resolution: "@pixel-brewery/presenter-angular@npm:0.1.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fpresenter-angular%2F0.1.2%2F4a0e9449a0c37e2ab79494047eca63cf8f0cd1c2"
+"@pixel-brewery/presenter-angular@npm:0.1.4":
+  version: 0.1.4
+  resolution: "@pixel-brewery/presenter-angular@npm:0.1.4::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fpresenter-angular%2F0.1.4%2Fea41fc59cc033f2dc4f823c0704e16ba3b34cc05"
   dependencies:
-    "@pixel-brewery/presenter-browser": "npm:0.1.2"
-    "@pixel-brewery/presenter-core": "npm:0.1.2"
+    "@pixel-brewery/presenter-browser": "npm:0.1.4"
+    "@pixel-brewery/presenter-core": "npm:0.1.4"
   peerDependencies:
     "@angular/common": ^22.0.0
     "@angular/core": ^22.0.0
     rxjs: ^7.8.0
-  checksum: 10c0/54779c1421795391ca601d76a15e09405212a7b8b3cba4badcecf4cc76cd774573331412d1f013134367c903e428ecd6b822666d6bc0cca63f221b4fa9e52d74
+  checksum: 10c0/176f08e9cd2e73bab6a21fe6af1640ff72cf5dba3dba3a571def43c41fae3f0fc6fc1abb23398fab14c26b5b64499cc93d5ce1e8f0d09ca1111547ef396931ad
   languageName: node
   linkType: hard
 
-"@pixel-brewery/presenter-browser@npm:0.1.2":
-  version: 0.1.2
-  resolution: "@pixel-brewery/presenter-browser@npm:0.1.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fpresenter-browser%2F0.1.2%2F1cf2950a3e37b5467d755cf07fda2c760c500093"
+"@pixel-brewery/presenter-browser@npm:0.1.4":
+  version: 0.1.4
+  resolution: "@pixel-brewery/presenter-browser@npm:0.1.4::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fpresenter-browser%2F0.1.4%2F2ed301c02be79b24e9debc1317bd987418f16bba"
   dependencies:
-    "@pixel-brewery/presenter-core": "npm:0.1.2"
-  checksum: 10c0/e5df93cb47da627b7d69806b796b75bbd749650da312c7b73f2f535d0b2d5041e73287e279710e36f0fb8f4de7c4e970366580b1741df1b96a52af1c8ab44ee3
+    "@pixel-brewery/presenter-core": "npm:0.1.4"
+  checksum: 10c0/180afba14050ad1780d97af6d7eb64586d21e58552a87ae9aa7d0fba0567798e792b85079619ab8904685b80e0fd81581477d71298ccbd892150b318d5bb7246
   languageName: node
   linkType: hard
 
-"@pixel-brewery/presenter-core@npm:0.1.2":
-  version: 0.1.2
-  resolution: "@pixel-brewery/presenter-core@npm:0.1.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fpresenter-core%2F0.1.2%2F6eecb2b87826ccc68585636b45f368f3b298cc74"
+"@pixel-brewery/presenter-core@npm:0.1.4":
+  version: 0.1.4
+  resolution: "@pixel-brewery/presenter-core@npm:0.1.4::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fpresenter-core%2F0.1.4%2Fc9e16f02d9359c5a9f4e0ff0b75036cff1c223e9"
   peerDependencies:
     rxjs: ^7.8.0
-  checksum: 10c0/982c556532290f55aeacca19a15326577ce10b6ea7e68e7265b07bfeaa7bbb1a8bb8a89adaded40bfec4faf10b944d8e7e437e05bc93fc01c94435cd8edcb303
+  checksum: 10c0/729890e340b68a8bd6103087a82a8d67080da9f7cb6cc43dbd03cd741511027753c753a7b5cef72b9fe27d870bc782bdac8adebda15a61c94340fe1315fc4b12
   languageName: node
   linkType: hard
 
@@ -11512,7 +11512,7 @@ __metadata:
     "@pixel-brewery/mosaik-icons": "npm:0.1.261"
     "@pixel-brewery/mosaik-mcp": "npm:0.1.261"
     "@pixel-brewery/mosaik-themes": "npm:0.1.261"
-    "@pixel-brewery/presenter-angular": "npm:0.1.2"
+    "@pixel-brewery/presenter-angular": "npm:0.1.4"
     "@pixel-brewery/synapse-auth": "npm:0.0.3"
     "@pixel-brewery/synapse-core": "npm:0.0.28"
     "@pixel-brewery/synapse-provider-claude": "npm:0.0.3"
