@@ -98,7 +98,7 @@
     "@lit-labs/virtualizer": "2.1.1",
     "@lit/context": "1.1.6",
     "@lit/task": "1.0.3",
-    "@pixel-brewery/markdowner-core": "0.1.260",
+    "@pixel-brewery/markdowner-core": "0.1.261",
     "@pixel-brewery/mosaik-elements": "0.1.261",
     "@pixel-brewery/mosaik-elements-angular": "0.1.261",
     "@pixel-brewery/mosaik-elements-foundation": "0.1.261",
