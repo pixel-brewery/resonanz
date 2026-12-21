@@ -4313,14 +4313,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/markdowner-core@npm:0.1.260":
-  version: 0.1.260
-  resolution: "@pixel-brewery/markdowner-core@npm:0.1.260::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fmarkdowner-core%2F0.1.260%2F5bbcf1e60b1833c2aabaa4f591c8af7882017e90"
+"@pixel-brewery/markdowner-core@npm:0.1.261":
+  version: 0.1.261
+  resolution: "@pixel-brewery/markdowner-core@npm:0.1.261::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fmarkdowner-core%2F0.1.261%2F6b867517266b52a79a5e2289cd7d4d3fccdb6e3c"
   dependencies:
     tslib: "npm:^2.9.1"
   peerDependencies:
     marked: ^18.0.0
-  checksum: 10c0/8e3ffcd8d11db133e65fa6e9cc515cfbc758df5ab2919c2e02b7a6b7ac746ba1606814955b7f8550f0c59b208dd132d0650fa6ff05bc858207d901ce0ecde768
+  checksum: 10c0/eb8b20a3bbb3c845e3f29fb7302349a87d13e83739b7bf44e5d7b42a674210ca3b844ad4e0c3411a14a04d78a0879935ce820d9cf5e78351ea2d64596c97861d
   languageName: node
   linkType: hard
 
@@ -11508,7 +11508,7 @@ __metadata:
     "@nx/devkit": "npm:24.1.1"
     "@nx/js": "npm:24.1.1"
     "@nx/workspace": "npm:24.1.1"
-    "@pixel-brewery/markdowner-core": "npm:0.1.260"
+    "@pixel-brewery/markdowner-core": "npm:0.1.261"
     "@pixel-brewery/mosaik-elements": "npm:0.1.261"
     "@pixel-brewery/mosaik-elements-angular": "npm:0.1.261"
     "@pixel-brewery/mosaik-elements-foundation": "npm:0.1.261"
