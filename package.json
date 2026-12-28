@@ -153,7 +153,7 @@
     "@schematics/angular": "22.3.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.12",
-    "electron": "45.8.1",
+    "electron": "45.8.2",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "fake-indexeddb": "6.2.9",
