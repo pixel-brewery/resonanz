@@ -4265,14 +4265,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/markdowner-core@npm:0.1.261":
-  version: 0.1.261
-  resolution: "@pixel-brewery/markdowner-core@npm:0.1.261::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fmarkdowner-core%2F0.1.261%2F6b867517266b52a79a5e2289cd7d4d3fccdb6e3c"
+"@pixel-brewery/markdowner-core@npm:0.1.274":
+  version: 0.1.274
+  resolution: "@pixel-brewery/markdowner-core@npm:0.1.274::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fmarkdowner-core%2F0.1.274%2F19d9fb1e3a681d961e9d4814217c2bf5d292e7ea"
   dependencies:
     tslib: "npm:^2.9.1"
   peerDependencies:
     marked: ^18.0.0
-  checksum: 10c0/eb8b20a3bbb3c845e3f29fb7302349a87d13e83739b7bf44e5d7b42a674210ca3b844ad4e0c3411a14a04d78a0879935ce820d9cf5e78351ea2d64596c97861d
+  checksum: 10c0/099b9e8dae58704e8cea412097f17c88bdfe45ba6337134cb21f4b19b619479291801fa4bc5bb49556d2fb0315245a017adbf1e89dc3a5814c895f5209be6240
   languageName: node
   linkType: hard
 
@@ -4415,7 +4415,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/mosaik-elements@npm:0.1.261, @pixel-brewery/mosaik-elements@npm:^0.1.261":
+"@pixel-brewery/mosaik-elements@npm:0.1.274":
+  version: 0.1.274
+  resolution: "@pixel-brewery/mosaik-elements@npm:0.1.274::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fmosaik-elements%2F0.1.274%2F2417ee2295fcb3c6b6c24ae73d3b2e4810fc07b2"
+  dependencies:
+    tslib: "npm:^2.9.1"
+    type-fest: "npm:^6.0.3"
+  checksum: 10c0/1f05504274374af5f8f9ad56359062d3e97ef717a96605e12252aad48601fd0ed3aaba398d069a16dea7f7f1d6ddf8176489ec0eb388f9d23c9bb636c79e26f8
+  languageName: node
+  linkType: hard
+
+"@pixel-brewery/mosaik-elements@npm:^0.1.261":
   version: 0.1.261
   resolution: "@pixel-brewery/mosaik-elements@npm:0.1.261::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fmosaik-elements%2F0.1.261%2F129d935096f8d90e1c8711448447a18352e50381"
   dependencies:
@@ -4425,7 +4435,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/mosaik-icons@npm:0.1.261, @pixel-brewery/mosaik-icons@npm:^0.1.261":
+"@pixel-brewery/mosaik-icons@npm:0.1.274":
+  version: 0.1.274
+  resolution: "@pixel-brewery/mosaik-icons@npm:0.1.274::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fmosaik-icons%2F0.1.274%2F5e6d1eac6e61c052182ad3c1ec2c9d8d437b6175"
+  dependencies:
+    tslib: "npm:^2.9.1"
+  checksum: 10c0/ed02ec80bd675f2533c45f55c72d4980d2a25ba62635ede73c6a83f0cb4da8b47b176c64f1cfa9daed1bdb3c7f1141440d53ba5c22d61c09b57cc84a8cd5974a
+  languageName: node
+  linkType: hard
+
+"@pixel-brewery/mosaik-icons@npm:^0.1.261":
   version: 0.1.261
   resolution: "@pixel-brewery/mosaik-icons@npm:0.1.261::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fmosaik-icons%2F0.1.261%2F00aca70f339dfd47562bd2ac61e3a1c2ee7bc4da"
   dependencies:
@@ -4434,16 +4453,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/mosaik-mcp@npm:0.1.261":
-  version: 0.1.261
-  resolution: "@pixel-brewery/mosaik-mcp@npm:0.1.261::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fmosaik-mcp%2F0.1.261%2Ff01a0a8bde2009710b48d85b97d6446053401512"
+"@pixel-brewery/mosaik-mcp@npm:0.1.274":
+  version: 0.1.274
+  resolution: "@pixel-brewery/mosaik-mcp@npm:0.1.274::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fmosaik-mcp%2F0.1.274%2Fb45a99c26cf78373baa63bc6f8ba02d53de22052"
   dependencies:
     "@modelcontextprotocol/sdk": "npm:^1.32.2"
     chroma-js: "npm:^3.3.0"
     zod: "npm:^4.6.7"
   bin:
     mosaik-mcp: dist/main.js
-  checksum: 10c0/c1d1088d92c11da9b485a113878db62563e4658df193272b0899436fac39ea1632328389a33c0fcc8e00c59ead63824b6daa23d8e0d7218fc40b98f3744b19d8
+  checksum: 10c0/e506f9e9875f0715bbece3ccab7bd7965add2369312d9dd97c10cce989cde2dcf42423eef11c6774ae74761cf21a5c1ebd50a0ea2c528c95251f25d778e87708
   languageName: node
   linkType: hard
 
@@ -11276,12 +11295,12 @@ __metadata:
     "@nx/devkit": "npm:24.2.1"
     "@nx/js": "npm:24.2.1"
     "@nx/workspace": "npm:24.2.1"
-    "@pixel-brewery/markdowner-core": "npm:0.1.261"
-    "@pixel-brewery/mosaik-elements": "npm:0.1.261"
+    "@pixel-brewery/markdowner-core": "npm:0.1.274"
+    "@pixel-brewery/mosaik-elements": "npm:0.1.274"
     "@pixel-brewery/mosaik-elements-angular": "npm:0.1.261"
     "@pixel-brewery/mosaik-elements-foundation": "npm:0.1.261"
-    "@pixel-brewery/mosaik-icons": "npm:0.1.261"
-    "@pixel-brewery/mosaik-mcp": "npm:0.1.261"
+    "@pixel-brewery/mosaik-icons": "npm:0.1.274"
+    "@pixel-brewery/mosaik-mcp": "npm:0.1.274"
     "@pixel-brewery/mosaik-themes": "npm:0.1.261"
     "@pixel-brewery/presenter-angular": "npm:0.1.4"
     "@pixel-brewery/synapse-auth": "npm:0.0.3"
