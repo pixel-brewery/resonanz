@@ -4505,17 +4505,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pixel-brewery/synapse-core@npm:0.0.29":
-  version: 0.0.29
-  resolution: "@pixel-brewery/synapse-core@npm:0.0.29::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fsynapse-core%2F0.0.29%2F835eb68bcc9ddc537a0c86c734c253faa1a02851"
-  checksum: 10c0/e0be3e11ad6547cc79c6fccd7806c5ee07690f5b188aad0c2517f5ae8629b7aafd4dd359f347fb7ab1cc3eb8ab27eef9867188e10542db46ebf42204fbae4b31
-  languageName: node
-  linkType: hard
-
 "@pixel-brewery/synapse-core@npm:0.0.3, @pixel-brewery/synapse-core@npm:^0.0.3":
   version: 0.0.3
   resolution: "@pixel-brewery/synapse-core@npm:0.0.3::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fsynapse-core%2F0.0.3%2Ff395a8dc7dd571101003af9c5a11038e7bd56889"
   checksum: 10c0/564fa9be0e16a8ba2625f6d125835acf8792ebe736429df00cc49e300cb0b5d5df72ef7e23206d3348a34c1b6b0a4695a53bd2af7f638d6d545f229584f042c6
+  languageName: node
+  linkType: hard
+
+"@pixel-brewery/synapse-core@npm:0.0.32":
+  version: 0.0.32
+  resolution: "@pixel-brewery/synapse-core@npm:0.0.32::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40pixel-brewery%2Fsynapse-core%2F0.0.32%2F3932940b2a9a18fd187e32f660f357415e127daf"
+  checksum: 10c0/56a50add5016dfa0e480bd20ad2bbf76d691ab94e28029e0ce57fa8d15dec3958bd8e4a9fbc4bf1ff92b86b1ad2f36966524557247097f53e107bbc8b157c824
   languageName: node
   linkType: hard
 
@@ -4731,7 +4731,7 @@ __metadata:
   resolution: "@resonanz/assistant@workspace:libs/assistant"
   dependencies:
     "@pixel-brewery/synapse-auth": "npm:0.0.3"
-    "@pixel-brewery/synapse-core": "npm:0.0.29"
+    "@pixel-brewery/synapse-core": "npm:0.0.32"
     "@pixel-brewery/synapse-provider-claude": "npm:0.0.3"
     "@pixel-brewery/synapse-provider-codex": "npm:0.0.3"
     "@pixel-brewery/synapse-provider-opencode": "npm:0.0.3"
@@ -11285,7 +11285,7 @@ __metadata:
     "@pixel-brewery/mosaik-themes": "npm:0.1.261"
     "@pixel-brewery/presenter-angular": "npm:0.1.5"
     "@pixel-brewery/synapse-auth": "npm:0.0.3"
-    "@pixel-brewery/synapse-core": "npm:0.0.29"
+    "@pixel-brewery/synapse-core": "npm:0.0.32"
     "@pixel-brewery/synapse-provider-claude": "npm:0.0.3"
     "@pixel-brewery/synapse-provider-codex": "npm:0.0.3"
     "@pixel-brewery/synapse-provider-opencode": "npm:0.0.3"
